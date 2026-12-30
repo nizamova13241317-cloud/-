@@ -1,0 +1,4188 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>СкретчКлас — Конструктор алгоритмів</title>
+  <meta name="description" content="Мобільний конструктор алгоритмів для 6 класу у стилі Scratch 3 з котом, олівцем, змінними та редактором блок-схем." />
+  <meta property="og:title" content="СкретчКлас — Конструктор алгоритмів" />
+  <meta property="og:description" content="Мобільний конструктор алгоритмів для 6 класу у стилі Scratch 3 з котом, олівцем, змінними та редактором блок-схем." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#4C97FF" />
+  <style>
+    :root {
+      --bg: #eef2f8;
+      --surface: #ffffff;
+      --surface-soft: #f5f7fb;
+      --border: #d5deec;
+      --border-strong: #b6c4da;
+      --text: #162032;
+      --text-muted: #52627a;
+      --accent: #4c97ff;
+      --accent-dark: #2f74d8;
+      --danger: #e53935;
+      --success: #16a34a;
+
+      /* Scratch 3 authentic category colors */
+      --cat-events: #ffbf00;
+      --cat-events-b: #cc9900;
+      --cat-motion: #4c97ff;
+      --cat-motion-b: #3373cc;
+      --cat-pen: #0fbd8c;
+      --cat-pen-b: #0b8e69;
+      --cat-control: #ffab19;
+      --cat-control-b: #cf8b17;
+      --cat-operators: #59c059;
+      --cat-operators-b: #389438;
+      --cat-variables: #ff8c1a;
+      --cat-variables-b: #db6e00;
+      --cat-sensing: #5cb1d6;
+      --cat-sensing-b: #2e8eb8;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.14);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.35;
+      overscroll-behavior: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ===== TOP BAR ===== */
+    .topbar {
+      height: 48px;
+      min-height: 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--cat-events);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.16);
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--accent-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ===== SECONDARY TOOLBAR ===== */
+    .subbar {
+      height: 40px;
+      min-height: 40px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 8px;
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .subbar::-webkit-scrollbar { display: none; }
+
+    .seg-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: #e3e9f4;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .util-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .util-btn:active { transform: scale(0.97); }
+    .util-btn.active {
+      background: #e6f0ff;
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* ===== MAIN VIEWS ===== */
+    .view-screen {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-screen.active { display: flex; }
+
+    /* ===== BLOCKS STUDIO LAYOUT ===== */
+    .studio-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .studio-body.mode-stage .builder-pane { display: none; }
+    .studio-body.mode-stage .stage-pane {
+      flex: 1;
+      height: 100%;
+      border-bottom: none;
+      border-right: none;
+    }
+
+    .studio-body.mode-blocks .stage-pane { display: none; }
+    .studio-body.mode-blocks .builder-pane {
+      flex: 1;
+      height: 100%;
+    }
+
+    /* Split mobile portrait: top stage, bottom builder */
+    .stage-pane {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 0 0 42%;
+      position: relative;
+    }
+
+    .builder-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f6f8fc;
+    }
+
+    /* Desktop / Tablet landscape: left stage, right builder */
+    @media (min-width: 768px) {
+      .studio-body.mode-split {
+        flex-direction: row;
+      }
+      .studio-body.mode-split .stage-pane {
+        flex: 0 0 42%;
+        max-width: 520px;
+        min-width: 320px;
+        height: 100%;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+      .studio-body.mode-split .builder-pane {
+        flex: 1;
+        height: 100%;
+      }
+      .studio-body.mode-stage .stage-pane {
+        max-width: none;
+      }
+    }
+
+    /* ===== STAGE ===== */
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-controls::-webkit-scrollbar { display: none; }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 100ms ease, filter 120ms ease;
+    }
+    .ctrl-btn:active { transform: scale(0.95); }
+    .ctrl-btn.run {
+      background: #16a34a;
+      color: #fff;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+    }
+    .ctrl-btn.step {
+      background: #ffab19;
+      color: #3d2400;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+    }
+    .ctrl-btn.stop {
+      background: #e53935;
+      color: #fff;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+    }
+    .ctrl-btn.stop.running {
+      animation: pulseStop 1s ease-in-out infinite;
+    }
+    @keyframes pulseStop {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.14); }
+    }
+    .ctrl-btn.clear {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .step-counter {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .step-counter.active {
+      color: var(--danger);
+    }
+
+    .stage-canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafcff;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #penCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sprite-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cat-sprite {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      will-change: left, top, transform;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      background: #fff;
+      border: 2px solid #4c97ff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 12px;
+      max-width: 68%;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+      z-index: 6;
+      pointer-events: none;
+      display: none;
+    }
+    .speech-bubble.visible { display: block; }
+
+    .coords-bar {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .ask-overlay {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      background: #ffffff;
+      border: 2px solid var(--cat-sensing);
+      border-radius: 12px;
+      padding: 7px 8px;
+      box-shadow: var(--shadow-md);
+      z-index: 12;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ask-overlay.visible { display: flex; }
+
+    .ask-prompt-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1f6f92;
+    }
+    .ask-row {
+      display: flex;
+      gap: 6px;
+    }
+    .ask-input {
+      flex: 1;
+      height: 36px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .ask-submit {
+      height: 36px;
+      padding: 0 14px;
+      background: var(--cat-sensing);
+      color: #fff;
+      font-weight: 700;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Variables Watch Card */
+    .vars-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      min-height: 34px;
+    }
+    .vars-strip::-webkit-scrollbar { display: none; }
+
+    .vars-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .var-watch {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #d5deec;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 12px;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+    .var-watch.flash {
+      border-color: var(--cat-variables);
+      transform: scale(1.06);
+    }
+    .var-watch-name {
+      padding: 2px 7px;
+      font-weight: 700;
+      color: var(--text);
+      background: #f1f5fb;
+    }
+    .var-watch-val {
+      padding: 2px 8px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #fff;
+      background: var(--cat-variables);
+      min-width: 24px;
+      text-align: center;
+    }
+    .var-watch.sensing .var-watch-val {
+      background: var(--cat-sensing);
+    }
+
+    /* ===== MINI CONTROLS FOR BLOCKS-ONLY VIEW ===== */
+    .blocks-mini-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .studio-body.mode-blocks .blocks-mini-bar {
+      display: flex;
+    }
+
+    /* ===== WORKSPACE (assembled script) ===== */
+    .workspace-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: auto;
+      padding: 12px 12px 24px 12px;
+      background-color: #f4f7fc;
+      background-image: radial-gradient(#d0d9e8 1px, transparent 1px);
+      background-size: 18px 18px;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .script-root {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 240px;
+      padding-bottom: 18px;
+    }
+
+    /* ===== BLOCK ACTION BAR ===== */
+    .block-actions {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #1e293b;
+      color: #fff;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .block-actions.visible { display: flex; }
+
+    .ba-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+    .ba-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .ba-btn {
+      height: 32px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: #334155;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .ba-btn:active { background: #475569; }
+    .ba-btn.danger { background: #dc2626; }
+    .ba-btn.done { background: #2563eb; }
+
+    /* ===== SCRATCH 3 AUTHENTIC BLOCKS ===== */
+    .sc-stack-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      margin-top: -1px;
+    }
+
+    .sc-block {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 38px;
+      padding: 6px 10px 7px 10px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1.5px solid rgba(0,0,0,0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+      user-select: none;
+      cursor: pointer;
+      transition: transform 100ms ease, box-shadow 120ms ease;
+    }
+
+    /* Stack notch (top indentation visual) & stud (bottom tab) */
+    .sc-block.is-stack::before {
+      content: "";
+      position: absolute;
+      top: -1.5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: inherit;
+      border-bottom: 1.5px solid rgba(0,0,0,0.14);
+      border-left: 1.5px solid rgba(0,0,0,0.12);
+      border-right: 1.5px solid rgba(0,0,0,0.12);
+      border-radius: 0 0 5px 5px;
+      filter: brightness(0.9);
+      pointer-events: none;
+    }
+    .sc-block.is-stack::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: inherit;
+      border-left: 1.5px solid rgba(0,0,0,0.18);
+      border-right: 1.5px solid rgba(0,0,0,0.18);
+      border-bottom: 1.5px solid rgba(0,0,0,0.22);
+      border-radius: 0 0 5px 5px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .sc-block.is-hat {
+      background: var(--cat-events);
+      border-color: var(--cat-events-b);
+      border-radius: 20px 10px 6px 6px;
+      padding: 10px 14px 8px 14px;
+      margin-bottom: 0;
+    }
+    .sc-block.is-hat::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: var(--cat-events);
+      border-left: 1.5px solid var(--cat-events-b);
+      border-right: 1.5px solid var(--cat-events-b);
+      border-bottom: 1.5px solid var(--cat-events-b);
+      border-radius: 0 0 5px 5px;
+      z-index: 3;
+    }
+
+    .sc-block.is-cap::after { display: none; }
+
+    .sc-motion { background: var(--cat-motion); border-color: var(--cat-motion-b); }
+    .sc-pen { background: var(--cat-pen); border-color: var(--cat-pen-b); }
+    .sc-control { background: var(--cat-control); border-color: var(--cat-control-b); }
+    .sc-operators { background: var(--cat-operators); border-color: var(--cat-operators-b); }
+    .sc-variables { background: var(--cat-variables); border-color: var(--cat-variables-b); }
+    .sc-sensing { background: var(--cat-sensing); border-color: var(--cat-sensing-b); }
+
+    .sc-selected > .sc-block,
+    .sc-block.selected,
+    .sc-cblock.selected > .sc-c-head {
+      box-shadow: 0 0 0 3px #1d4ed8, 0 4px 12px rgba(29,78,216,0.28);
+      z-index: 8;
+    }
+
+    .sc-running > .sc-block,
+    .sc-cblock.running > .sc-c-head,
+    .sc-block.running {
+      box-shadow: 0 0 0 4px #ffe033, 0 0 14px rgba(255,214,0,0.9);
+      z-index: 12;
+      filter: brightness(1.06);
+    }
+
+    /* C-Blocks */
+    .sc-cblock {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      min-width: 196px;
+    }
+    .sc-c-head {
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 8px;
+      width: 100%;
+    }
+    .sc-c-head::after {
+      left: 30px !important;
+    }
+
+    .sc-c-body {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      position: relative;
+    }
+
+    .sc-c-spine {
+      width: 16px;
+      min-width: 16px;
+      background: var(--cat-control);
+      border-left: 1.5px solid var(--cat-control-b);
+      border-right: 1.5px solid var(--cat-control-b);
+      margin-top: -1px;
+      margin-bottom: -1px;
+    }
+
+    .sc-c-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 4px 4px 5px 0;
+      min-height: 36px;
+      min-width: 150px;
+    }
+
+    .sc-c-mid {
+      width: 100%;
+      min-height: 28px;
+      background: var(--cat-control);
+      border: 1.5px solid var(--cat-control-b);
+      border-radius: 0 6px 6px 0;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 10px 4px 10px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .sc-c-foot {
+      width: 100%;
+      height: 22px;
+      background: var(--cat-control);
+      border: 1.5px solid var(--cat-control-b);
+      border-radius: 0 6px 6px 6px;
+      position: relative;
+      cursor: pointer;
+    }
+    .sc-c-foot::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 24px;
+      height: 5px;
+      background: var(--cat-control);
+      border-left: 1.5px solid var(--cat-control-b);
+      border-right: 1.5px solid var(--cat-control-b);
+      border-bottom: 1.5px solid var(--cat-control-b);
+      border-radius: 0 0 5px 5px;
+      z-index: 3;
+    }
+
+    /* Insertion slot drop zone */
+    .insert-target {
+      margin-top: 4px;
+      margin-left: 2px;
+      min-width: 138px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1.5px dashed #b3c2da;
+      background: rgba(255,255,255,0.65);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 10px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .insert-target.active {
+      border-style: solid;
+      border-color: #2563eb;
+      background: #dbeafe;
+      color: #1e40af;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+    }
+
+    /* Oval Input / Reporter Slot */
+    .sc-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1.5px solid rgba(0,0,0,0.18);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: box-shadow 120ms ease, transform 100ms ease;
+    }
+    .sc-slot.has-block {
+      padding: 0;
+      border: none;
+      background: transparent;
+      height: auto;
+    }
+    .sc-slot.slot-active {
+      box-shadow: 0 0 0 3px #1d4ed8, 0 0 0 5px #ffffff;
+      z-index: 9;
+    }
+    .sc-slot.slot-hint {
+      box-shadow: 0 0 0 2px #ffe033;
+    }
+
+    /* Hexagonal Boolean Slot */
+    .sc-hex-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 26px;
+      padding: 0 11px;
+      background: rgba(0,0,0,0.24);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+    }
+    .sc-hex-slot.has-block {
+      padding: 0;
+      background: transparent;
+      height: auto;
+      clip-path: none;
+    }
+    .sc-hex-slot.slot-active {
+      background: #1d4ed8;
+      filter: drop-shadow(0 0 3px #ffffff);
+    }
+    .sc-hex-slot.slot-hint {
+      background: rgba(255,224,51,0.55);
+    }
+
+    /* Embedded reporter & boolean blocks */
+    .sc-reporter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 26px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(0,0,0,0.2);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sc-boolean {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 26px;
+      padding: 2px 13px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sc-select {
+      height: 26px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(0,0,0,0.18);
+      background: rgba(255,255,255,0.24);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 5px;
+      max-width: 112px;
+    }
+    .sc-select option {
+      color: #162032;
+      background: #fff;
+    }
+
+    .sc-color-btn {
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #ffffff;
+      padding: 0;
+      cursor: pointer;
+      background: none;
+      overflow: hidden;
+    }
+    .sc-color-btn::-webkit-color-swatch-wrapper { padding: 0; }
+    .sc-color-btn::-webkit-color-swatch { border: none; border-radius: 4px; }
+
+    /* ===== PALETTE DRAWER ===== */
+    .palette-dock {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      max-height: 48%;
+      min-height: 158px;
+      z-index: 15;
+    }
+
+    .cat-tabs {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      padding: 3px 6px;
+      gap: 4px;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-tab {
+      flex: 1 0 auto;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .cat-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .palette-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 10px 12px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(0,0,0,0.18);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 1px 2px rgba(0,0,0,0.08);
+      transition: transform 90ms ease;
+    }
+    .pal-btn:active { transform: scale(0.95); }
+    .pal-btn.is-rep { border-radius: 999px; padding: 5px 12px; }
+    .pal-btn.is-bool {
+      clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+      padding: 5px 16px;
+      border: none;
+    }
+
+    .pal-create-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 9px;
+      background: #fff7ed;
+      border: 1.5px dashed var(--cat-variables);
+      color: #c2410c;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pal-var-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: var(--cat-variables);
+      border: 1.5px solid var(--cat-variables-b);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+    .pal-var-chip button.pick {
+      padding: 6px 10px;
+      color: #fff;
+      font-weight: 700;
+    }
+    .pal-var-chip button.del {
+      padding: 6px 8px;
+      background: rgba(0,0,0,0.16);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .pal-slot-preview {
+      display: inline-block;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      line-height: 18px;
+      text-align: center;
+      border-radius: 999px;
+      background: #fff;
+      color: #1e293b;
+      font-size: 11px;
+    }
+    .pal-hex-preview {
+      display: inline-block;
+      width: 22px;
+      height: 15px;
+      background: rgba(0,0,0,0.25);
+      clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%);
+    }
+
+    .pal-section-label {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ===== TOUCH KEYPAD FOR SLOTS ===== */
+    .keypad-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #f1f5f9;
+      border-top: 2px solid var(--accent);
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.16);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .keypad-panel.visible { display: flex; }
+
+    .kp-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kp-input {
+      flex: 1;
+      height: 38px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 0 10px;
+      background: #fff;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kp-btn-done {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .kp-btn-sys {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .kp-quick-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .kp-quick-row::-webkit-scrollbar { display: none; }
+
+    .kp-chip {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .kp-chip.var { background: var(--cat-variables); color: #fff; }
+    .kp-chip.sens { background: var(--cat-sensing); color: #fff; }
+    .kp-chip.op { background: var(--cat-operators); color: #fff; }
+    .kp-chip.mot { background: var(--cat-motion); color: #fff; }
+    .kp-chip.rem { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    .kp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .kp-key {
+      height: 40px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+    .kp-key:active {
+      background: #e2e8f0;
+      transform: translateY(1px);
+    }
+    .kp-key.fn {
+      background: #e2e8f0;
+      font-size: 14px;
+    }
+
+    /* ===== FLOWCHART SCREEN ===== */
+    .fc-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .fc-toolbar::-webkit-scrollbar { display: none; }
+
+    .fc-add-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .fc-add-btn.active {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .fc-add-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+    .fc-add-btn.danger {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+
+    .fc-canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, #e5ecf6 1px, transparent 1px),
+        linear-gradient(to bottom, #e5ecf6 1px, transparent 1px);
+      background-size: 20px 20px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+
+    .fc-stage {
+      position: relative;
+      width: 960px;
+      height: 1100px;
+    }
+
+    .fc-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .fc-node {
+      position: absolute;
+      width: 168px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      z-index: 2;
+    }
+    .fc-node.selected { z-index: 6; }
+
+    .fc-node-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(15,23,42,0.1));
+    }
+    .fc-node.selected .fc-node-shape {
+      filter: drop-shadow(0 0 3px #2563eb) drop-shadow(0 4px 10px rgba(37,99,235,0.28));
+    }
+
+    .fc-node-input {
+      position: relative;
+      z-index: 3;
+      width: 78%;
+      min-height: 32px;
+      max-height: 68px;
+      background: transparent;
+      border: none;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      resize: none;
+      outline: none;
+      line-height: 1.25;
+      padding: 4px 2px;
+      overflow: hidden;
+    }
+    .fc-node.type-decision {
+      width: 186px;
+      min-height: 98px;
+    }
+    .fc-node.type-decision .fc-node-input {
+      width: 58%;
+      font-size: 11.5px;
+    }
+    .fc-node.type-terminator {
+      width: 158px;
+      min-height: 52px;
+    }
+    .fc-node.type-io {
+      width: 178px;
+      min-height: 62px;
+    }
+    .fc-node.type-io .fc-node-input {
+      width: 70%;
+    }
+
+    .fc-connect-hint {
+      position: sticky;
+      top: 6px;
+      left: 8px;
+      display: none;
+      background: #1e40af;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      z-index: 20;
+      width: fit-content;
+      box-shadow: var(--shadow-md);
+      margin: 6px;
+    }
+    .fc-connect-hint.visible { display: flex; align-items: center; gap: 8px; }
+
+    .fc-node-tools {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #1e293b;
+      color: #fff;
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .fc-node-tools.visible { display: flex; }
+
+    /* Flowchart custom hotkey keyboard */
+    .fc-keyboard {
+      background: #e9eef6;
+      border-top: 1px solid var(--border-strong);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .fc-kb-row {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .fc-kb-row::-webkit-scrollbar { display: none; }
+
+    .fc-key {
+      flex: 1 0 auto;
+      min-width: 34px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 0 #b8c5d6;
+      white-space: nowrap;
+    }
+    .fc-key:active {
+      background: #dbeafe;
+      transform: translateY(1px);
+    }
+    .fc-key.word {
+      font-family: var(--font);
+      font-size: 12px;
+      background: #f0f6ff;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+    .fc-key.fn {
+      font-family: var(--font);
+      font-size: 12px;
+      background: #dce4f0;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-backdrop.visible { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+    .modal-input {
+      height: 42px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 15px;
+      width: 100%;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .m-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .m-btn.cancel { background: var(--bg); color: var(--text); }
+    .m-btn.ok { background: var(--accent); color: #fff; }
+
+    .example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .example-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      text-align: left;
+    }
+    .example-item strong { font-size: 14px; color: var(--text); }
+    .example-item span { font-size: 12px; color: var(--text-muted); }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 58px;
+      transform: translateX(-50%) translateY(-10px);
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M5 18L10 6L15 14L19 9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="5" cy="18" r="2.2" fill="#fff"/>
+            <circle cx="19" cy="9" r="2.2" fill="#fff"/>
+          </svg>
+        </div>
+        <span>СкретчКлас</span>
+      </div>
+      <nav class="mode-switch" aria-label="Режим програми">
+        <button class="mode-btn active" id="modeBlocksBtn" type="button">Блоки</button>
+        <button class="mode-btn" id="modeFlowBtn" type="button">Блок-схема</button>
+      </nav>
+    </header>
+
+    <!-- ===== VIEW 1: BLOCKS STUDIO ===== -->
+    <section class="view-screen active" id="blocksView">
+      <div class="subbar">
+        <div class="seg-tabs" role="tablist" aria-label="Макет екрана">
+          <button class="seg-btn active" data-layout="split" type="button">Розділений</button>
+          <button class="seg-btn" data-layout="stage" type="button">Сцена</button>
+          <button class="seg-btn" data-layout="blocks" type="button">Блоки</button>
+        </div>
+        <div class="subbar-right">
+          <button class="util-btn" id="gridToggleBtn" type="button">Сітка</button>
+          <button class="util-btn" id="examplesBtn" type="button">Приклади</button>
+          <button class="util-btn" id="resetScriptBtn" type="button">Новий</button>
+        </div>
+      </div>
+
+      <div class="studio-body mode-split" id="studioBody">
+        <!-- STAGE PANE -->
+        <aside class="stage-pane" aria-label="Сцена виконання">
+          <div class="stage-controls">
+            <div class="ctrl-group">
+              <button class="ctrl-btn run" id="runBtn" type="button" title="Запустити">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+                <span>Запустити</span>
+              </button>
+              <button class="ctrl-btn step" id="stepBtn" type="button" title="Крок">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5l10 7-10 7V5zm12 0h3v14h-3V5z"/></svg>
+                <span>Крок</span>
+              </button>
+              <button class="ctrl-btn stop" id="stopBtn" type="button" title="Зупинити">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                <span>Зупинити</span>
+              </button>
+              <button class="ctrl-btn clear" id="clearStageBtn" type="button" title="Очистити сцену">Очистити</button>
+            </div>
+            <span class="step-counter" id="stepCounter">0</span>
+          </div>
+
+          <div class="stage-canvas-wrap">
+            <div class="stage-frame" id="stageFrame">
+              <canvas id="penCanvas"></canvas>
+              <div class="sprite-layer" id="spriteLayer">
+                <div class="speech-bubble" id="speechBubble"></div>
+                <div class="cat-sprite" id="catSprite" aria-label="Спрайт кота">
+                  <!-- Recognizable Scratch-style Cat SVG -->
+                  <svg viewBox="0 0 96 96" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Direction indicator arrow -->
+                    <polygon points="88,48 77,42 77,54" fill="#3373CC" opacity="0.88"/>
+                    <!-- Tail -->
+                    <path d="M24 66 C12 68 8 54 15 47 C18 44 22 48 19 52 C16 56 19 61 27 60" fill="#FFAB19" stroke="#231F20" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Body -->
+                    <ellipse cx="42" cy="65" rx="16" ry="15" fill="#FFAB19" stroke="#231F20" stroke-width="2.5"/>
+                    <ellipse cx="45" cy="67" rx="9" ry="9" fill="#FFFFFF"/>
+                    <!-- Legs -->
+                    <path d="M32 76 L29 86 L37 86 L38 78" fill="#FFAB19" stroke="#231F20" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M47 76 L51 86 L58 85 L54 76" fill="#FFAB19" stroke="#231F20" stroke-width="2.2" stroke-linejoin="round"/>
+                    <!-- Arms -->
+                    <path d="M53 58 L63 63 L60 69 L51 64" fill="#FFAB19" stroke="#231F20" stroke-width="2.2" stroke-linejoin="round"/>
+                    <!-- Head -->
+                    <g>
+                      <!-- Ears -->
+                      <path d="M30 34 L25 14 L42 25 Z" fill="#FFAB19" stroke="#231F20" stroke-width="2.5" stroke-linejoin="round"/>
+                      <path d="M31 28 L29 19 L37 25 Z" fill="#FFFFFF"/>
+                      <path d="M52 24 L65 13 L64 33 Z" fill="#FFAB19" stroke="#231F20" stroke-width="2.5" stroke-linejoin="round"/>
+                      <path d="M56 24 L62 18 L61 28 Z" fill="#FFFFFF"/>
+                      <!-- Face -->
+                      <ellipse cx="47" cy="40" rx="22" ry="17" fill="#FFAB19" stroke="#231F20" stroke-width="2.5"/>
+                      <!-- Muzzle / Cheeks -->
+                      <ellipse cx="52" cy="45" rx="15" ry="10" fill="#FFFFFF"/>
+                      <!-- Eyes -->
+                      <ellipse cx="44" cy="36" rx="5.2" ry="6.2" fill="#FFFFFF" stroke="#231F20" stroke-width="2"/>
+                      <ellipse cx="45.8" cy="36.5" rx="2.4" ry="3.2" fill="#231F20"/>
+                      <ellipse cx="57.5" cy="35.5" rx="4.8" ry="5.8" fill="#FFFFFF" stroke="#231F20" stroke-width="2"/>
+                      <ellipse cx="59.2" cy="36" rx="2.2" ry="3" fill="#231F20"/>
+                      <!-- Nose -->
+                      <ellipse cx="53.5" cy="43" rx="3.2" ry="2.2" fill="#231F20"/>
+                      <!-- Smile -->
+                      <path d="M47 47.5 Q53.5 52.5 59.5 47" fill="none" stroke="#231F20" stroke-width="2.2" stroke-linecap="round"/>
+                      <!-- Whiskers -->
+                      <line x1="28" y1="42" x2="39" y2="43.5" stroke="#231F20" stroke-width="1.6" stroke-linecap="round"/>
+                      <line x1="27" y1="47.5" x2="38" y2="46.5" stroke="#231F20" stroke-width="1.6" stroke-linecap="round"/>
+                      <line x1="62" y1="42.5" x2="73" y2="40" stroke="#231F20" stroke-width="1.6" stroke-linecap="round"/>
+                      <line x1="62" y1="46.5" x2="73" y2="47.5" stroke="#231F20" stroke-width="1.6" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div class="coords-bar" id="coordsBar">x: 0 · y: 0 · 90°</div>
+
+              <!-- Ask & Wait Overlay -->
+              <div class="ask-overlay" id="askOverlay">
+                <div class="ask-prompt-label" id="askPromptLabel">Як тебе звати?</div>
+                <form class="ask-row" id="askForm">
+                  <input class="ask-input" id="askInput" type="text" placeholder="Введіть відповідь..." autocomplete="off" />
+                  <button class="ask-submit" type="submit">ОК</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="vars-strip" id="varsStrip">
+            <span class="vars-title">Змінні:</span>
+          </div>
+        </aside>
+
+        <!-- BUILDER PANE -->
+        <main class="builder-pane" aria-label="Конструктор блоків">
+          <div class="blocks-mini-bar">
+            <div class="ctrl-group">
+              <button class="ctrl-btn run" id="miniRunBtn" type="button">▶ Запустити</button>
+              <button class="ctrl-btn step" id="miniStepBtn" type="button">Крок</button>
+              <button class="ctrl-btn stop" id="miniStopBtn" type="button">Стоп</button>
+            </div>
+            <span class="step-counter" id="miniStepCounter">0</span>
+          </div>
+
+          <div class="block-actions" id="blockActions">
+            <span class="ba-label" id="baLabel">Вибрано блок</span>
+            <div class="ba-btns">
+              <button class="ba-btn" id="baUp" type="button" title="Вгору">↑</button>
+              <button class="ba-btn" id="baDown" type="button" title="Вниз">↓</button>
+              <button class="ba-btn" id="baDup" type="button" title="Дублювати">Коп.</button>
+              <button class="ba-btn danger" id="baDel" type="button" title="Видалити">Вид.</button>
+              <button class="ba-btn done" id="baDone" type="button">ОК</button>
+            </div>
+          </div>
+
+          <div class="workspace-wrap" id="workspaceWrap">
+            <div class="script-root" id="scriptRoot"></div>
+          </div>
+
+          <!-- Palette Drawer -->
+          <div class="palette-dock">
+            <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Категорії блоків"></div>
+            <div class="palette-list" id="paletteList"></div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 2: FLOWCHART EDITOR ===== -->
+    <section class="view-screen" id="flowView">
+      <div class="fc-toolbar">
+        <button class="fc-add-btn primary" id="fcBackBtn" type="button">← Алгоритм</button>
+        <button class="fc-add-btn" data-fc-add="terminator" type="button">▭ Початок/Кінець</button>
+        <button class="fc-add-btn" data-fc-add="process" type="button">□ Процес</button>
+        <button class="fc-add-btn" data-fc-add="io" type="button">▱ Ввід/Вивід</button>
+        <button class="fc-add-btn" data-fc-add="decision" type="button">◇ Умова</button>
+        <button class="fc-add-btn" id="fcConnectModeBtn" type="button">↗ З'єднати</button>
+        <button class="fc-add-btn" id="fcCopyBtn" type="button">Копіювати</button>
+        <button class="fc-add-btn" id="fcExportSvgBtn" type="button">SVG</button>
+        <button class="fc-add-btn" id="fcExportPngBtn" type="button">PNG</button>
+        <button class="fc-add-btn" id="fcTemplateBtn" type="button">Шаблон</button>
+        <button class="fc-add-btn danger" id="fcClearBtn" type="button">Очистити</button>
+      </div>
+
+      <div class="fc-node-tools" id="fcNodeTools">
+        <span class="ba-label" id="fcNodeLabel">Блок</span>
+        <div class="ba-btns">
+          <button class="ba-btn" id="fcConnNormalBtn" type="button">↗ Далі</button>
+          <button class="ba-btn" id="fcConnYesBtn" type="button">↗ так</button>
+          <button class="ba-btn" id="fcConnNoBtn" type="button">↗ ні</button>
+          <button class="ba-btn" id="fcUnlinkBtn" type="button">Роз'єдн.</button>
+          <button class="ba-btn danger" id="fcDeleteNodeBtn" type="button">Вид.</button>
+          <button class="ba-btn done" id="fcDeselectBtn" type="button">ОК</button>
+        </div>
+      </div>
+
+      <div class="fc-canvas-wrap" id="fcCanvasWrap">
+        <div class="fc-connect-hint" id="fcConnectHint">
+          <span id="fcConnectHintText">Натисніть блок, до якого провести стрілку</span>
+          <button class="ba-btn" id="fcCancelConnectBtn" type="button" style="height:26px;font-size:11px;">Скасувати</button>
+        </div>
+        <div class="fc-stage" id="fcStage">
+          <svg class="fc-svg-layer" id="fcSvgLayer" viewBox="0 0 960 1100" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="fcNodesLayer"></div>
+        </div>
+      </div>
+
+      <!-- Custom Hotkey Keyboard for Flowchart -->
+      <div class="fc-keyboard" id="fcKeyboard" aria-label="Клавіатура блок-схеми">
+        <div class="fc-kb-row">
+          <button class="fc-key" data-insert="←" type="button">←</button>
+          <button class="fc-key" data-insert="=" type="button">=</button>
+          <button class="fc-key" data-insert=">" type="button">&gt;</button>
+          <button class="fc-key" data-insert="<" type="button">&lt;</button>
+          <button class="fc-key" data-insert="≥" type="button">≥</button>
+          <button class="fc-key" data-insert="≤" type="button">≤</button>
+          <button class="fc-key" data-insert="≠" type="button">≠</button>
+          <button class="fc-key" data-insert="×" type="button">×</button>
+          <button class="fc-key" data-insert="÷" type="button">÷</button>
+          <button class="fc-key" data-insert="+" type="button">+</button>
+          <button class="fc-key" data-insert="-" type="button">-</button>
+        </div>
+        <div class="fc-kb-row">
+          <button class="fc-key" data-insert="x" type="button">x</button>
+          <button class="fc-key" data-insert="y" type="button">y</button>
+          <button class="fc-key word" data-insert="ввести " type="button">ввести</button>
+          <button class="fc-key word" data-insert="вивести " type="button">вивести</button>
+          <button class="fc-key word" data-insert="так" type="button">так</button>
+          <button class="fc-key word" data-insert="ні" type="button">ні</button>
+          <button class="fc-key fn" data-action="tab" type="button">Tab</button>
+          <button class="fc-key fn" data-action="enter" type="button">Enter</button>
+          <button class="fc-key fn" data-action="bksp" type="button">⌫</button>
+          <button class="fc-key fn" data-action="syskb" type="button">⌨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TOUCH SLOT KEYPAD ===== -->
+    <div class="keypad-panel" id="keypadPanel" role="dialog" aria-label="Панель введення значення">
+      <div class="kp-head">
+        <input class="kp-input" id="kpInput" type="text" inputmode="none" placeholder="Значення або текст" autocomplete="off" />
+        <button class="kp-btn-sys" id="kpSysBtn" type="button">⌨ Клав.</button>
+        <button class="kp-btn-done" id="kpDoneBtn" type="button">Готово</button>
+      </div>
+      <div class="kp-quick-row" id="kpQuickRow"></div>
+      <div class="kp-grid" id="kpGrid">
+        <button class="kp-key" data-k="7" type="button">7</button>
+        <button class="kp-key" data-k="8" type="button">8</button>
+        <button class="kp-key" data-k="9" type="button">9</button>
+        <button class="kp-key fn" data-k="-" type="button">-</button>
+        <button class="kp-key fn" data-k="bksp" type="button">⌫</button>
+        <button class="kp-key fn" data-k="clr" type="button">C</button>
+        <button class="kp-key" data-k="4" type="button">4</button>
+        <button class="kp-key" data-k="5" type="button">5</button>
+        <button class="kp-key" data-k="6" type="button">6</button>
+        <button class="kp-key fn" data-k="+" type="button">+</button>
+        <button class="kp-key fn" data-k="*" type="button">×</button>
+        <button class="kp-key fn" data-k="/" type="button">÷</button>
+        <button class="kp-key" data-k="1" type="button">1</button>
+        <button class="kp-key" data-k="2" type="button">2</button>
+        <button class="kp-key" data-k="3" type="button">3</button>
+        <button class="kp-key" data-k="0" type="button">0</button>
+        <button class="kp-key" data-k="." type="button">.</button>
+        <button class="kp-key fn" data-k=" " type="button">␣</button>
+      </div>
+    </div>
+
+    <!-- ===== CREATE VARIABLE MODAL ===== -->
+    <div class="modal-backdrop" id="varModal">
+      <div class="modal-card" role="dialog" aria-labelledby="varModalTitle">
+        <h3 class="modal-title" id="varModalTitle">Нова змінна</h3>
+        <input class="modal-input" id="varNameInput" type="text" maxlength="20" placeholder="Наприклад: крок, сума, a" autocomplete="off" />
+        <div class="modal-actions">
+          <button class="m-btn cancel" id="varCancelBtn" type="button">Скасувати</button>
+          <button class="m-btn ok" id="varOkBtn" type="button">Створити</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EXAMPLES MODAL ===== -->
+    <div class="modal-backdrop" id="examplesModal">
+      <div class="modal-card" role="dialog" aria-labelledby="examplesModalTitle">
+        <h3 class="modal-title" id="examplesModalTitle">Готові приклади (6 клас)</h3>
+        <div class="example-list">
+          <button class="example-item" data-ex="square" type="button">
+            <strong>1. Квадрат олівцем</strong>
+            <span>Лінійний цикл «повторити 4» + малювання</span>
+          </button>
+          <button class="example-item" data-ex="spiral" type="button">
+            <strong>2. Кольорова спіраль</strong>
+            <span>Змінна «крок», зміна довжини та поворот</span>
+          </button>
+          <button class="example-item" data-ex="ask" type="button">
+            <strong>3. Ввід і розгалуження</strong>
+            <span>«Запитати», «відповідь» та «якщо / інакше»</span>
+          </button>
+          <button class="example-item" data-ex="star" type="button">
+            <strong>4. Зірка (5 променів)</strong>
+            <span>Повторити 5 разів з поворотом на 144°</span>
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button class="m-btn cancel" id="examplesCloseBtn" type="button">Закрити</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================
+         CONSTANTS & HELPERS
+         ========================================================== */
+      var STORAGE_KEY_PROG = "scratchklas_prog_v1";
+      var STORAGE_KEY_FLOW = "scratchklas_flow_v1";
+      var STAGE_W = 320;
+      var STAGE_H = 240;
+
+      var uidCounter = 1;
+      function uid(prefix) {
+        uidCounter += 1;
+        return (prefix || "b") + "_" + Date.now().toString(36) + "_" + uidCounter.toString(36);
+      }
+
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function reIdBlock(block) {
+        var b = deepClone(block);
+        function walk(node) {
+          if (!node || typeof node !== "object") return;
+          if (node.id) node.id = uid("n");
+          if (Array.isArray(node.body)) node.body.forEach(walk);
+          if (Array.isArray(node.elseBody)) node.elseBody.forEach(walk);
+          if (node.args) {
+            Object.keys(node.args).forEach(function (k) {
+              var v = node.args[k];
+              if (v && typeof v === "object" && v.type) walk(v);
+            });
+          }
+        }
+        walk(b);
+        return b;
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("visible");
+        }, 2100);
+      }
+
+      /* ==========================================================
+         BLOCK CATALOG (Exact Ukrainian Scratch 3 labels)
+         ========================================================== */
+      var CATEGORIES = [
+        { id: "motion", name: "Рух", color: "#4c97ff" },
+        { id: "pen", name: "Олівець", color: "#0fbd8c" },
+        { id: "control", name: "Керув.", color: "#ffab19" },
+        { id: "operators", name: "Опер.", color: "#59c059" },
+        { id: "variables", name: "Змінні", color: "#ff8c1a" }
+      ];
+
+      function makeBlock(type, args, extra) {
+        var b = { id: uid("b"), type: type, args: args || {} };
+        if (extra) {
+          Object.keys(extra).forEach(function (k) { b[k] = extra[k]; });
+        }
+        return b;
+      }
+
+      var BLOCK_META = {
+        // Motion
+        move: { cat: "motion", kind: "stack", label: "перемістити на кроків" },
+        turn_cw: { cat: "motion", kind: "stack", label: "поворот ↻" },
+        turn_ccw: { cat: "motion", kind: "stack", label: "поворот ↺" },
+        point_dir: { cat: "motion", kind: "stack", label: "повернути в напрямку" },
+        touching_edge: { cat: "motion", kind: "bool", label: "торкається межа?" },
+        // Pen
+        pen_clear: { cat: "pen", kind: "stack", label: "очистити все" },
+        pen_down: { cat: "pen", kind: "stack", label: "опустити олівець" },
+        pen_up: { cat: "pen", kind: "stack", label: "підняти олівець" },
+        pen_color: { cat: "pen", kind: "stack", label: "задати колір олівця" },
+        pen_size_change: { cat: "pen", kind: "stack", label: "змінити розмір олівця" },
+        // Control
+        repeat: { cat: "control", kind: "cblock", label: "повторити" },
+        forever: { cat: "control", kind: "cblock", label: "завжди" },
+        repeat_until: { cat: "control", kind: "cblock", label: "повторити до" },
+        if_then: { cat: "control", kind: "cblock", label: "якщо то" },
+        if_else: { cat: "control", kind: "cblock", label: "якщо / інакше" },
+        stop_all: { cat: "control", kind: "cap", label: "зупинити все" },
+        // Operators
+        add: { cat: "operators", kind: "rep", label: "+" },
+        sub: { cat: "operators", kind: "rep", label: "-" },
+        mul: { cat: "operators", kind: "rep", label: "*" },
+        div: { cat: "operators", kind: "rep", label: "/" },
+        random: { cat: "operators", kind: "rep", label: "випадкове" },
+        lt: { cat: "operators", kind: "bool", label: "<" },
+        eq: { cat: "operators", kind: "bool", label: "=" },
+        gt: { cat: "operators", kind: "bool", label: ">" },
+        and: { cat: "operators", kind: "bool", label: "і" },
+        or: { cat: "operators", kind: "bool", label: "або" },
+        not: { cat: "operators", kind: "bool", label: "не" },
+        join: { cat: "operators", kind: "rep", label: "з'єднати" },
+        letter_of: { cat: "operators", kind: "rep", label: "символ у" },
+        length_of: { cat: "operators", kind: "rep", label: "довжина" },
+        mod: { cat: "operators", kind: "rep", label: "остача" },
+        round: { cat: "operators", kind: "rep", label: "округлити" },
+        sqrt: { cat: "operators", kind: "rep", label: "корінь з" },
+        // Variables & Sensing
+        var_get: { cat: "variables", kind: "rep", label: "змінна" },
+        var_set: { cat: "variables", kind: "stack", label: "надати значення" },
+        var_change: { cat: "variables", kind: "stack", label: "змінити на" },
+        var_show: { cat: "variables", kind: "stack", label: "показати змінну" },
+        ask: { cat: "sensing", kind: "stack", label: "запитати і чекати" },
+        answer: { cat: "sensing", kind: "rep", label: "відповідь" }
+      };
+
+      /* ==========================================================
+         DEFAULT / STARTER PROGRAMS
+         ========================================================== */
+      function getExampleProgram(key) {
+        if (key === "spiral") {
+          return {
+            variables: ["крок"],
+            visibleVars: { "крок": true },
+            script: [
+              makeBlock("pen_clear"),
+              makeBlock("pen_color", { color: "#0fbd8c" }),
+              makeBlock("var_set", { name: "крок", val: "8" }),
+              makeBlock("pen_down"),
+              makeBlock("repeat", { times: "24" }, {
+                body: [
+                  makeBlock("move", { steps: makeBlock("var_get", { name: "крок" }) }),
+                  makeBlock("turn_cw", { deg: "89" }),
+                  makeBlock("var_change", { name: "крок", val: "4" })
+                ]
+              })
+            ]
+          };
+        }
+        if (key === "star") {
+          return {
+            variables: ["сторона"],
+            visibleVars: { "сторона": true },
+            script: [
+              makeBlock("pen_clear"),
+              makeBlock("pen_color", { color: "#ff8c1a" }),
+              makeBlock("pen_size_change", { delta: "2" }),
+              makeBlock("pen_down"),
+              makeBlock("repeat", { times: "5" }, {
+                body: [
+                  makeBlock("move", { steps: "80" }),
+                  makeBlock("turn_cw", { deg: "144" })
+                ]
+              })
+            ]
+          };
+        }
+        if (key === "ask") {
+          return {
+            variables: ["сторона"],
+            visibleVars: { "сторона": true },
+            script: [
+              makeBlock("pen_clear"),
+              makeBlock("ask", { text: "Скільки сторін? (3 або 4)" }),
+              makeBlock("var_set", { name: "сторона", val: makeBlock("answer") }),
+              makeBlock("pen_down"),
+              makeBlock("if_else", {
+                cond: makeBlock("eq", { a: makeBlock("var_get", { name: "сторона" }), b: "3" })
+              }, {
+                body: [
+                  makeBlock("pen_color", { color: "#e53935" }),
+                  makeBlock("repeat", { times: "3" }, {
+                    body: [
+                      makeBlock("move", { steps: "70" }),
+                      makeBlock("turn_ccw", { deg: "120" })
+                    ]
+                  })
+                ],
+                elseBody: [
+                  makeBlock("pen_color", { color: "#4c97ff" }),
+                  makeBlock("repeat", { times: "4" }, {
+                    body: [
+                      makeBlock("move", { steps: "60" }),
+                      makeBlock("turn_cw", { deg: "90" })
+                    ]
+                  })
+                ]
+              })
+            ]
+          };
+        }
+        // Default: square
+        return {
+          variables: ["a"],
+          visibleVars: { "a": true },
+          script: [
+            makeBlock("pen_clear"),
+            makeBlock("pen_color", { color: "#4c97ff" }),
+            makeBlock("pen_down"),
+            makeBlock("repeat", { times: "4" }, {
+              body: [
+                makeBlock("move", { steps: "60" }),
+                makeBlock("turn_cw", { deg: "90" })
+              ]
+            })
+          ]
+        };
+      }
+
+      /* ==========================================================
+         APP STATE
+         ========================================================== */
+      var state = {
+        appMode: "blocks",        // "blocks" | "flow"
+        layoutMode: "split",      // "split" | "stage" | "blocks"
+        activeCat: "motion",
+        showGrid: true,
+
+        // Program
+        variables: ["a"],
+        varValues: { "a": 0 },
+        visibleVars: { "a": true },
+        answer: "",
+        script: [],
+
+        // Selection & insertion
+        selectedBlockId: null,
+        insertTarget: { listKey: "root", parentId: null, branch: "body" },
+        activeSlot: null,         // { blockId, argKey, expectBool }
+        runningBlockId: null,
+
+        // Stage / sprite state
+        sprite: { x: 0, y: 0, dir: 90 },
+        pen: { down: false, color: "#4c97ff", size: 2 },
+        strokes: [],              // { x1, y1, x2, y2, color, size }
+        speech: "",
+
+        // Execution
+        execSteps: 0,
+        isRunning: false,
+        isPausedStep: false,
+        stopRequested: false
+      };
+
+      /* ==========================================================
+         PERSISTENCE
+         ========================================================== */
+      function loadProgram() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_PROG);
+          if (raw) {
+            var data = JSON.parse(raw);
+            if (Array.isArray(data.script) && Array.isArray(data.variables)) {
+              state.script = data.script;
+              state.variables = data.variables;
+              state.visibleVars = data.visibleVars || {};
+              state.variables.forEach(function (v) {
+                state.varValues[v] = 0;
+                if (typeof state.visibleVars[v] !== "boolean") state.visibleVars[v] = true;
+              });
+              return;
+            }
+          }
+        } catch (e) {}
+        var ex = getExampleProgram("square");
+        state.script = ex.script;
+        state.variables = ex.variables;
+        state.visibleVars = ex.visibleVars;
+        state.variables.forEach(function (v) { state.varValues[v] = 0; });
+      }
+
+      var saveTimer = null;
+      function saveProgram() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+          try {
+            localStorage.setItem(STORAGE_KEY_PROG, JSON.stringify({
+              script: state.script,
+              variables: state.variables,
+              visibleVars: state.visibleVars
+            }));
+          } catch (e) {}
+        }, 180);
+      }
+
+      /* ==========================================================
+         TREE SEARCH & MUTATION
+         ========================================================== */
+      function findListByTarget(target) {
+        if (!target || target.listKey === "root" || !target.parentId) {
+          return state.script;
+        }
+        var parent = findBlockById(target.parentId);
+        if (!parent) return state.script;
+        if (target.branch === "elseBody") {
+          if (!Array.isArray(parent.elseBody)) parent.elseBody = [];
+          return parent.elseBody;
+        }
+        if (!Array.isArray(parent.body)) parent.body = [];
+        return parent.body;
+      }
+
+      function findBlockById(id, list) {
+        if (!id) return null;
+        var arr = list || state.script;
+        for (var i = 0; i < arr.length; i++) {
+          var b = arr[i];
+          if (b.id === id) return b;
+          if (b.args) {
+            var keys = Object.keys(b.args);
+            for (var j = 0; j < keys.length; j++) {
+              var val = b.args[keys[j]];
+              if (val && typeof val === "object" && val.id) {
+                var foundArg = findInExpr(val, id);
+                if (foundArg) return foundArg;
+              }
+            }
+          }
+          if (Array.isArray(b.body)) {
+            var fb = findBlockById(id, b.body);
+            if (fb) return fb;
+          }
+          if (Array.isArray(b.elseBody)) {
+            var fe = findBlockById(id, b.elseBody);
+            if (fe) return fe;
+          }
+        }
+        return null;
+      }
+
+      function findInExpr(node, id) {
+        if (!node || typeof node !== "object") return null;
+        if (node.id === id) return node;
+        if (node.args) {
+          var keys = Object.keys(node.args);
+          for (var i = 0; i < keys.length; i++) {
+            var v = node.args[keys[i]];
+            if (v && typeof v === "object" && v.id) {
+              var r = findInExpr(v, id);
+              if (r) return r;
+            }
+          }
+        }
+        return null;
+      }
+
+      function findParentListOfBlock(id, list) {
+        var arr = list || state.script;
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i].id === id) return { list: arr, index: i };
+          if (Array.isArray(arr[i].body)) {
+            var fb = findParentListOfBlock(id, arr[i].body);
+            if (fb) return fb;
+          }
+          if (Array.isArray(arr[i].elseBody)) {
+            var fe = findParentListOfBlock(id, arr[i].elseBody);
+            if (fe) return fe;
+          }
+        }
+        return null;
+      }
+
+      /* ==========================================================
+         STAGE RENDERING (High-DPI Canvas + SVG Cat)
+         ========================================================== */
+      var penCanvas = document.getElementById("penCanvas");
+      var penCtx = penCanvas.getContext("2d");
+      var stageFrame = document.getElementById("stageFrame");
+      var catSprite = document.getElementById("catSprite");
+      var coordsBar = document.getElementById("coordsBar");
+      var speechBubble = document.getElementById("speechBubble");
+
+      function resizeCanvas() {
+        var rect = stageFrame.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        penCanvas.width = Math.round(rect.width * dpr);
+        penCanvas.height = Math.round(rect.height * dpr);
+        penCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderStage();
+      }
+
+      function toCanvasXY(sx, sy, w, h) {
+        return {
+          x: (sx + STAGE_W / 2) * (w / STAGE_W),
+          y: (STAGE_H / 2 - sy) * (h / STAGE_H)
+        };
+      }
+
+      function renderStage() {
+        var rect = stageFrame.getBoundingClientRect();
+        var w = rect.width;
+        var h = rect.height;
+        if (w <= 0 || h <= 0) return;
+
+        penCtx.clearRect(0, 0, w, h);
+
+        // Coordinate grid
+        if (state.showGrid) {
+          penCtx.save();
+          penCtx.strokeStyle = "#edf2f9";
+          penCtx.lineWidth = 1;
+          for (var gx = -160; gx <= 160; gx += 40) {
+            var p1 = toCanvasXY(gx, -120, w, h);
+            penCtx.beginPath();
+            penCtx.moveTo(p1.x, 0);
+            penCtx.lineTo(p1.x, h);
+            penCtx.stroke();
+          }
+          for (var gy = -120; gy <= 120; gy += 40) {
+            var p2 = toCanvasXY(-160, gy, w, h);
+            penCtx.beginPath();
+            penCtx.moveTo(0, p2.y);
+            penCtx.lineTo(w, p2.y);
+            penCtx.stroke();
+          }
+          // Center axes
+          var c = toCanvasXY(0, 0, w, h);
+          penCtx.strokeStyle = "#cfd9ea";
+          penCtx.beginPath();
+          penCtx.moveTo(c.x, 0);
+          penCtx.lineTo(c.x, h);
+          penCtx.moveTo(0, c.y);
+          penCtx.lineTo(w, c.y);
+          penCtx.stroke();
+          penCtx.restore();
+        }
+
+        // Pen strokes
+        var scaleX = w / STAGE_W;
+        penCtx.save();
+        penCtx.lineCap = "round";
+        penCtx.lineJoin = "round";
+        for (var i = 0; i < state.strokes.length; i++) {
+          var s = state.strokes[i];
+          var a = toCanvasXY(s.x1, s.y1, w, h);
+          var b = toCanvasXY(s.x2, s.y2, w, h);
+          penCtx.strokeStyle = s.color;
+          penCtx.lineWidth = Math.max(1, s.size * scaleX);
+          penCtx.beginPath();
+          penCtx.moveTo(a.x, a.y);
+          penCtx.lineTo(b.x, b.y);
+          penCtx.stroke();
+        }
+        penCtx.restore();
+
+        // Cat sprite position & rotation (Scratch: 90° = right = 0deg SVG rotation)
+        var pctX = ((state.sprite.x + STAGE_W / 2) / STAGE_W) * 100;
+        var pctY = ((STAGE_H / 2 - state.sprite.y) / STAGE_H) * 100;
+        var rotDeg = state.sprite.dir - 90;
+        var sizePx = Math.max(36, Math.min(58, Math.round(w * 0.16)));
+        catSprite.style.width = sizePx + "px";
+        catSprite.style.height = sizePx + "px";
+        catSprite.style.left = pctX + "%";
+        catSprite.style.top = pctY + "%";
+        catSprite.style.transform = "translate(-50%, -50%) rotate(" + rotDeg + "deg)";
+
+        // Speech bubble position
+        if (state.speech) {
+          speechBubble.textContent = state.speech;
+          speechBubble.classList.add("visible");
+          var bLeft = Math.min(Math.max(pctX + 6, 6), 55);
+          var bTop = Math.max(pctY - 22, 4);
+          speechBubble.style.left = bLeft + "%";
+          speechBubble.style.top = bTop + "%";
+        } else {
+          speechBubble.classList.remove("visible");
+        }
+
+        // Coordinates
+        var rx = Math.round(state.sprite.x);
+        var ry = Math.round(state.sprite.y);
+        var rd = Math.round(((state.sprite.dir % 360) + 360) % 360);
+        if (rd > 180) rd -= 360;
+        coordsBar.textContent = "x: " + rx + " · y: " + ry + " · " + rd + "°";
+      }
+
+      function renderVarsWatch(flashName) {
+        var strip = document.getElementById("varsStrip");
+        var html = '<span class="vars-title">Змінні:</span>';
+        html += '<div class="var-watch sensing' + (flashName === "__answer__" ? " flash" : "") + '">' +
+                '<span class="var-watch-name">відповідь</span>' +
+                '<span class="var-watch-val">' + escHtml(state.answer === "" ? "—" : state.answer) + '</span></div>';
+
+        state.variables.forEach(function (v) {
+          if (state.visibleVars[v] === false) return;
+          var val = state.varValues[v];
+          var display = (typeof val === "number" && !Number.isInteger(val)) ? Number(val.toFixed(2)) : (val == null ? 0 : val);
+          html += '<div class="var-watch' + (flashName === v ? " flash" : "") + '">' +
+                  '<span class="var-watch-name">' + escHtml(v) + '</span>' +
+                  '<span class="var-watch-val">' + escHtml(display) + '</span></div>';
+        });
+        strip.innerHTML = html;
+      }
+
+      /* ==========================================================
+         BLOCK RENDERING
+         ========================================================== */
+      function renderSlot(blockId, argKey, val, expectBool) {
+        var isActive = state.activeSlot &&
+          state.activeSlot.blockId === blockId &&
+          state.activeSlot.argKey === argKey;
+        var clsActive = isActive ? " slot-active" : "";
+
+        if (expectBool) {
+          var isEmpty = !(val && typeof val === "object" && val.type);
+          var hint = (state.activeSlot === null && isEmpty) ? "" : "";
+          if (!isEmpty) {
+            return '<span class="sc-hex-slot has-block' + clsActive + '" data-slot-block="' + blockId + '" data-slot-key="' + argKey + '" data-slot-bool="1">' +
+              renderExpr(val) + '</span>';
+          }
+          return '<span class="sc-hex-slot' + clsActive + hint + '" data-slot-block="' + blockId + '" data-slot-key="' + argKey + '" data-slot-bool="1">умова</span>';
+        }
+
+        if (val && typeof val === "object" && val.type) {
+          return '<span class="sc-slot has-block' + clsActive + '" data-slot-block="' + blockId + '" data-slot-key="' + argKey + '" data-slot-bool="0">' +
+            renderExpr(val) + '</span>';
+        }
+        var text = (val === undefined || val === null || val === "") ? "0" : String(val);
+        return '<span class="sc-slot' + clsActive + '" data-slot-block="' + blockId + '" data-slot-key="' + argKey + '" data-slot-bool="0">' +
+          escHtml(text) + '</span>';
+      }
+
+      function renderExpr(expr) {
+        var a = expr.args || {};
+        switch (expr.type) {
+          case "touching_edge":
+            return '<span class="sc-boolean sc-motion" data-expr-id="' + expr.id + '">торкається межа?</span>';
+          case "answer":
+            return '<span class="sc-reporter sc-sensing" data-expr-id="' + expr.id + '">відповідь</span>';
+          case "var_get":
+            return '<span class="sc-reporter sc-variables" data-expr-id="' + expr.id + '">' + escHtml(a.name || "змінна") + '</span>';
+          case "add":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' + ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "sub":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' − ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "mul":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' × ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "div":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' ÷ ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "random":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">випадкове від ' +
+              renderSlot(expr.id, "a", a.a, false) + ' до ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "lt":
+            return '<span class="sc-boolean sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' &lt; ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "eq":
+            return '<span class="sc-boolean sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' = ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "gt":
+            return '<span class="sc-boolean sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, false) + ' &gt; ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "and":
+            return '<span class="sc-boolean sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, true) + ' і ' + renderSlot(expr.id, "b", a.b, true) + '</span>';
+          case "or":
+            return '<span class="sc-boolean sc-operators" data-expr-id="' + expr.id + '">' +
+              renderSlot(expr.id, "a", a.a, true) + ' або ' + renderSlot(expr.id, "b", a.b, true) + '</span>';
+          case "not":
+            return '<span class="sc-boolean sc-operators" data-expr-id="' + expr.id + '">не ' +
+              renderSlot(expr.id, "a", a.a, true) + '</span>';
+          case "join":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">з\'єднати ' +
+              renderSlot(expr.id, "a", a.a, false) + ' ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "letter_of":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">символ ' +
+              renderSlot(expr.id, "idx", a.idx, false) + ' у ' + renderSlot(expr.id, "str", a.str, false) + '</span>';
+          case "length_of":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">довжина ' +
+              renderSlot(expr.id, "str", a.str, false) + '</span>';
+          case "mod":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">остача від ' +
+              renderSlot(expr.id, "a", a.a, false) + ' на ' + renderSlot(expr.id, "b", a.b, false) + '</span>';
+          case "round":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">округлити ' +
+              renderSlot(expr.id, "a", a.a, false) + '</span>';
+          case "sqrt":
+            return '<span class="sc-reporter sc-operators" data-expr-id="' + expr.id + '">корінь з ' +
+              renderSlot(expr.id, "a", a.a, false) + '</span>';
+          default:
+            return '<span class="sc-reporter sc-operators">?</span>';
+        }
+      }
+
+      function renderVarSelect(blockId, currentVar) {
+        var opts = state.variables.map(function (v) {
+          return '<option value="' + escHtml(v) + '"' + (v === currentVar ? " selected" : "") + '>' + escHtml(v) + '</option>';
+        }).join("");
+        if (!opts) opts = '<option value="">—</option>';
+        return '<select class="sc-select" data-var-select="' + blockId + '" aria-label="Вибрати змінну">' + opts + '</select>';
+      }
+
+      function renderInsertTarget(listKey, parentId, branch, label) {
+        var isActive = state.insertTarget.listKey === listKey &&
+                       state.insertTarget.parentId === parentId &&
+                       state.insertTarget.branch === branch;
+        return '<button type="button" class="insert-target' + (isActive ? " active" : "") + '" ' +
+               'data-insert-list="' + listKey + '" data-insert-parent="' + (parentId || "") + '" data-insert-branch="' + branch + '">' +
+               (isActive ? "● Вставка сюди" : "+ " + label) + '</button>';
+      }
+
+      function renderBlock(b) {
+        var a = b.args || {};
+        var isSel = state.selectedBlockId === b.id;
+        var isRun = state.runningBlockId === b.id;
+        var wrapCls = "sc-stack-item" + (isSel ? " sc-selected" : "") + (isRun ? " sc-running" : "");
+
+        // C-blocks
+        if (b.type === "repeat" || b.type === "forever" || b.type === "repeat_until" || b.type === "if_then" || b.type === "if_else") {
+          var headHtml = "";
+          if (b.type === "repeat") {
+            headHtml = 'повторити ' + renderSlot(b.id, "times", a.times, false);
+          } else if (b.type === "forever") {
+            headHtml = 'завжди';
+          } else if (b.type === "repeat_until") {
+            headHtml = 'повторити до ' + renderSlot(b.id, "cond", a.cond, true);
+          } else if (b.type === "if_then" || b.type === "if_else") {
+            headHtml = 'якщо ' + renderSlot(b.id, "cond", a.cond, true) + ' то';
+          }
+
+          var innerHtml = (b.body || []).map(renderBlock).join("") +
+            renderInsertTarget("branch", b.id, "body", "Додати всередину");
+
+          var elseHtml = "";
+          if (b.type === "if_else") {
+            elseHtml =
+              '<div class="sc-c-mid">інакше</div>' +
+              '<div class="sc-c-body">' +
+                '<div class="sc-c-spine"></div>' +
+                '<div class="sc-c-inner">' +
+                  (b.elseBody || []).map(renderBlock).join("") +
+                  renderInsertTarget("branch", b.id, "elseBody", "Додати в «інакше»") +
+                '</div>' +
+              '</div>';
+          }
+
+          return '<div class="' + wrapCls + '" data-block-id="' + b.id + '">' +
+            '<div class="sc-cblock' + (isSel ? " selected" : "") + (isRun ? " running" : "") + '">' +
+              '<div class="sc-block is-stack sc-control sc-c-head" data-select-id="' + b.id + '">' + headHtml + '</div>' +
+              '<div class="sc-c-body">' +
+                '<div class="sc-c-spine"></div>' +
+                '<div class="sc-c-inner">' + innerHtml + '</div>' +
+              '</div>' +
+              elseHtml +
+              '<div class="sc-c-foot" data-select-id="' + b.id + '"></div>' +
+            '</div>' +
+          '</div>';
+        }
+
+        // Regular stack / cap blocks
+        var catCls = "sc-motion";
+        var extraCls = "is-stack";
+        var body = "";
+
+        switch (b.type) {
+          case "move":
+            catCls = "sc-motion";
+            body = 'перемістити на ' + renderSlot(b.id, "steps", a.steps, false) + ' кроків';
+            break;
+          case "turn_cw":
+            catCls = "sc-motion";
+            body = 'поворот за год. ↻ на ' + renderSlot(b.id, "deg", a.deg, false) + ' °';
+            break;
+          case "turn_ccw":
+            catCls = "sc-motion";
+            body = 'поворот проти год. ↺ на ' + renderSlot(b.id, "deg", a.deg, false) + ' °';
+            break;
+          case "point_dir":
+            catCls = "sc-motion";
+            body = 'повернути в напрямку ' + renderSlot(b.id, "deg", a.deg, false);
+            break;
+          case "pen_clear":
+            catCls = "sc-pen";
+            body = 'очистити все';
+            break;
+          case "pen_down":
+            catCls = "sc-pen";
+            body = 'опустити олівець';
+            break;
+          case "pen_up":
+            catCls = "sc-pen";
+            body = 'підняти олівець';
+            break;
+          case "pen_color":
+            catCls = "sc-pen";
+            body = 'задати колір олівця <input type="color" class="sc-color-btn" data-color-block="' + b.id + '" value="' + escHtml(a.color || "#4c97ff") + '" aria-label="Колір олівця">';
+            break;
+          case "pen_size_change":
+            catCls = "sc-pen";
+            body = 'змінити розмір олівця на ' + renderSlot(b.id, "delta", a.delta, false);
+            break;
+          case "stop_all":
+            catCls = "sc-control";
+            extraCls = "is-stack is-cap";
+            body = 'зупинити все';
+            break;
+          case "var_set":
+            catCls = "sc-variables";
+            body = 'надати ' + renderVarSelect(b.id, a.name) + ' значення ' + renderSlot(b.id, "val", a.val, false);
+            break;
+          case "var_change":
+            catCls = "sc-variables";
+            body = 'змінити ' + renderVarSelect(b.id, a.name) + ' на ' + renderSlot(b.id, "val", a.val, false);
+            break;
+          case "var_show":
+            catCls = "sc-variables";
+            body = 'показати змінну ' + renderVarSelect(b.id, a.name);
+            break;
+          case "ask":
+            catCls = "sc-sensing";
+            body = 'запитати ' + renderSlot(b.id, "text", a.text, false) + ' і чекати';
+            break;
+          default:
+            catCls = "sc-motion";
+            body = escHtml(b.type);
+        }
+
+        return '<div class="' + wrapCls + '" data-block-id="' + b.id + '">' +
+          '<div class="sc-block ' + extraCls + ' ' + catCls + (isRun ? " running" : "") + '" data-select-id="' + b.id + '">' + body + '</div>' +
+        '</div>';
+      }
+
+      function renderWorkspace() {
+        var root = document.getElementById("scriptRoot");
+        var hat = '<div class="sc-stack-item">' +
+          '<div class="sc-block is-hat" id="hatRunBtn" title="Натисніть, щоб запустити">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="#16a34a" stroke="#fff" stroke-width="1.5"><path d="M5 3v18M5 4h11l-2 4 2 4H5"/></svg>' +
+            '<span>Коли натиснуто прапорець</span>' +
+          '</div>' +
+        '</div>';
+
+        var html = hat + state.script.map(renderBlock).join("") +
+          renderInsertTarget("root", null, "body", "Додати в кінець");
+        root.innerHTML = html;
+
+        // Update block action bar
+        var bar = document.getElementById("blockActions");
+        if (state.selectedBlockId) {
+          var blk = findBlockById(state.selectedBlockId);
+          if (blk) {
+            bar.classList.add("visible");
+            var meta = BLOCK_META[blk.type];
+            document.getElementById("baLabel").textContent = meta ? meta.label : blk.type;
+          } else {
+            state.selectedBlockId = null;
+            bar.classList.remove("visible");
+          }
+        } else {
+          bar.classList.remove("visible");
+        }
+      }
+
+      /* ==========================================================
+         PALETTE RENDERING
+         ========================================================== */
+      function renderCategoryTabs() {
+        var el = document.getElementById("catTabs");
+        el.innerHTML = CATEGORIES.map(function (c) {
+          return '<button type="button" class="cat-tab' + (state.activeCat === c.id ? " active" : "") + '" data-cat="' + c.id + '">' +
+            '<span class="cat-dot" style="background:' + c.color + '"></span>' +
+            '<span>' + c.name + '</span>' +
+          '</button>';
+        }).join("");
+      }
+
+      function renderPalette() {
+        var el = document.getElementById("paletteList");
+        var html = "";
+
+        if (state.activeCat === "motion") {
+          html += palBtn("move", "sc-motion", 'перемістити на <span class="pal-slot-preview">10</span> кроків');
+          html += palBtn("turn_cw", "sc-motion", 'поворот за год. ↻ <span class="pal-slot-preview">15</span>°');
+          html += palBtn("turn_ccw", "sc-motion", 'поворот проти год. ↺ <span class="pal-slot-preview">15</span>°');
+          html += palBtn("point_dir", "sc-motion", 'повернути в напрямку <span class="pal-slot-preview">90</span>');
+          html += palBtn("touching_edge", "sc-motion is-bool", 'торкається межа?');
+        } else if (state.activeCat === "pen") {
+          html += palBtn("pen_clear", "sc-pen", 'очистити все');
+          html += palBtn("pen_down", "sc-pen", 'опустити олівець');
+          html += palBtn("pen_up", "sc-pen", 'підняти олівець');
+          html += palBtn("pen_color", "sc-pen", 'задати колір олівця <span class="pal-slot-preview" style="background:#4c97ff"></span>');
+          html += palBtn("pen_size_change", "sc-pen", 'змінити розмір олівця на <span class="pal-slot-preview">1</span>');
+        } else if (state.activeCat === "control") {
+          html += palBtn("repeat", "sc-control", 'повторити <span class="pal-slot-preview">10</span>');
+          html += palBtn("forever", "sc-control", 'завжди');
+          html += palBtn("repeat_until", "sc-control", 'повторити до <span class="pal-hex-preview"></span>');
+          html += palBtn("if_then", "sc-control", 'якщо <span class="pal-hex-preview"></span> то');
+          html += palBtn("if_else", "sc-control", 'якщо <span class="pal-hex-preview"></span> то / інакше');
+          html += palBtn("stop_all", "sc-control", 'зупинити все');
+        } else if (state.activeCat === "operators") {
+          html += '<div class="pal-section-label">Натисніть числовий або шестикутний слот у блоці, а потім — оператор</div>';
+          html += palBtn("add", "sc-operators is-rep", '<span class="pal-slot-preview"></span> + <span class="pal-slot-preview"></span>');
+          html += palBtn("sub", "sc-operators is-rep", '<span class="pal-slot-preview"></span> − <span class="pal-slot-preview"></span>');
+          html += palBtn("mul", "sc-operators is-rep", '<span class="pal-slot-preview"></span> × <span class="pal-slot-preview"></span>');
+          html += palBtn("div", "sc-operators is-rep", '<span class="pal-slot-preview"></span> ÷ <span class="pal-slot-preview"></span>');
+          html += palBtn("random", "sc-operators is-rep", 'випадкове від <span class="pal-slot-preview">1</span> до <span class="pal-slot-preview">10</span>');
+          html += palBtn("lt", "sc-operators is-bool", '<span class="pal-slot-preview"></span> &lt; <span class="pal-slot-preview"></span>');
+          html += palBtn("eq", "sc-operators is-bool", '<span class="pal-slot-preview"></span> = <span class="pal-slot-preview"></span>');
+          html += palBtn("gt", "sc-operators is-bool", '<span class="pal-slot-preview"></span> &gt; <span class="pal-slot-preview"></span>');
+          html += palBtn("and", "sc-operators is-bool", '<span class="pal-hex-preview"></span> і <span class="pal-hex-preview"></span>');
+          html += palBtn("or", "sc-operators is-bool", '<span class="pal-hex-preview"></span> або <span class="pal-hex-preview"></span>');
+          html += palBtn("not", "sc-operators is-bool", 'не <span class="pal-hex-preview"></span>');
+          html += palBtn("join", "sc-operators is-rep", 'з\'єднати <span class="pal-slot-preview">привіт</span> <span class="pal-slot-preview">світ</span>');
+          html += palBtn("letter_of", "sc-operators is-rep", 'символ <span class="pal-slot-preview">1</span> у <span class="pal-slot-preview">слово</span>');
+          html += palBtn("length_of", "sc-operators is-rep", 'довжина <span class="pal-slot-preview">слово</span>');
+          html += palBtn("mod", "sc-operators is-rep", 'остача від <span class="pal-slot-preview"></span> на <span class="pal-slot-preview"></span>');
+          html += palBtn("round", "sc-operators is-rep", 'округлити <span class="pal-slot-preview"></span>');
+          html += palBtn("sqrt", "sc-operators is-rep", 'корінь з <span class="pal-slot-preview"></span>');
+        } else if (state.activeCat === "variables") {
+          html += '<button type="button" class="pal-create-btn" id="createVarBtn">+ Створити змінну</button>';
+          state.variables.forEach(function (v) {
+            html += '<span class="pal-var-chip">' +
+              '<button type="button" class="pick" data-pal-var="' + escHtml(v) + '">' + escHtml(v) + '</button>' +
+              '<button type="button" class="del" data-del-var="' + escHtml(v) + '" title="Видалити змінну">×</button>' +
+            '</span>';
+          });
+          html += '<div class="pal-section-label">Дії зі змінними</div>';
+          html += palBtn("var_set", "sc-variables", 'надати [змінна] значення <span class="pal-slot-preview">0</span>');
+          html += palBtn("var_change", "sc-variables", 'змінити [змінна] на <span class="pal-slot-preview">1</span>');
+          html += palBtn("var_show", "sc-variables", 'показати змінну [змінна]');
+          html += '<div class="pal-section-label">Введення даних</div>';
+          html += palBtn("ask", "sc-sensing", 'запитати <span class="pal-slot-preview">Як звати?</span> і чекати');
+          html += palBtn("answer", "sc-sensing is-rep", 'відповідь');
+        }
+
+        el.innerHTML = html;
+      }
+
+      function palBtn(type, cls, content) {
+        return '<button type="button" class="pal-btn ' + cls + '" data-pal-add="' + type + '">' + content + '</button>';
+      }
+
+      function createNewBlockInstance(type) {
+        var defVar = state.variables[0] || "";
+        switch (type) {
+          case "move": return makeBlock("move", { steps: "10" });
+          case "turn_cw": return makeBlock("turn_cw", { deg: "15" });
+          case "turn_ccw": return makeBlock("turn_ccw", { deg: "15" });
+          case "point_dir": return makeBlock("point_dir", { deg: "90" });
+          case "touching_edge": return makeBlock("touching_edge");
+          case "pen_clear": return makeBlock("pen_clear");
+          case "pen_down": return makeBlock("pen_down");
+          case "pen_up": return makeBlock("pen_up");
+          case "pen_color": return makeBlock("pen_color", { color: "#4c97ff" });
+          case "pen_size_change": return makeBlock("pen_size_change", { delta: "1" });
+          case "repeat": return makeBlock("repeat", { times: "10" }, { body: [] });
+          case "forever": return makeBlock("forever", {}, { body: [] });
+          case "repeat_until": return makeBlock("repeat_until", { cond: null }, { body: [] });
+          case "if_then": return makeBlock("if_then", { cond: null }, { body: [] });
+          case "if_else": return makeBlock("if_else", { cond: null }, { body: [], elseBody: [] });
+          case "stop_all": return makeBlock("stop_all");
+          case "add": return makeBlock("add", { a: "0", b: "0" });
+          case "sub": return makeBlock("sub", { a: "0", b: "0" });
+          case "mul": return makeBlock("mul", { a: "0", b: "0" });
+          case "div": return makeBlock("div", { a: "0", b: "0" });
+          case "random": return makeBlock("random", { a: "1", b: "10" });
+          case "lt": return makeBlock("lt", { a: "0", b: "50" });
+          case "eq": return makeBlock("eq", { a: "0", b: "50" });
+          case "gt": return makeBlock("gt", { a: "0", b: "50" });
+          case "and": return makeBlock("and", { a: null, b: null });
+          case "or": return makeBlock("or", { a: null, b: null });
+          case "not": return makeBlock("not", { a: null });
+          case "join": return makeBlock("join", { a: "привіт ", b: "світ" });
+          case "letter_of": return makeBlock("letter_of", { idx: "1", str: "слово" });
+          case "length_of": return makeBlock("length_of", { str: "слово" });
+          case "mod": return makeBlock("mod", { a: "10", b: "3" });
+          case "round": return makeBlock("round", { a: "3.6" });
+          case "sqrt": return makeBlock("sqrt", { a: "9" });
+          case "var_set": return makeBlock("var_set", { name: defVar, val: "0" });
+          case "var_change": return makeBlock("var_change", { name: defVar, val: "1" });
+          case "var_show": return makeBlock("var_show", { name: defVar });
+          case "ask": return makeBlock("ask", { text: "Як тебе звати?" });
+          case "answer": return makeBlock("answer");
+          default: return null;
+        }
+      }
+
+      function insertBlockFromPalette(type, varName) {
+        var meta = BLOCK_META[type];
+        if (!meta) return;
+
+        // Reporter or boolean insertion into active slot
+        if (meta.kind === "rep" || meta.kind === "bool") {
+          if (!state.activeSlot) {
+            showToast(meta.kind === "bool"
+              ? "Спочатку натисніть шестикутний слот «умова»"
+              : "Спочатку натисніть круглий слот у блоці");
+            return;
+          }
+          if (meta.kind === "rep" && state.activeSlot.expectBool) {
+            showToast("У слот «умова» потрібен шестикутний блок");
+            return;
+          }
+          var host = findBlockById(state.activeSlot.blockId);
+          if (!host) {
+            closeKeypad();
+            return;
+          }
+          var exprBlock = createNewBlockInstance(type);
+          if (type === "var_get" && varName) exprBlock.args.name = varName;
+          host.args[state.activeSlot.argKey] = exprBlock;
+          closeKeypad();
+          saveProgram();
+          renderWorkspace();
+          showToast("Вставлено у слот");
+          return;
+        }
+
+        // Stack / C-block insertion into active insert target
+        if ((type === "var_set" || type === "var_change" || type === "var_show") && state.variables.length === 0) {
+          showToast("Спочатку створіть змінну");
+          openVarModal();
+          return;
+        }
+        var blk = createNewBlockInstance(type);
+        var list = findListByTarget(state.insertTarget);
+        list.push(blk);
+        state.selectedBlockId = blk.id;
+        // If user added a C-block, optionally keep pointer inside? Keep at same list unless user taps inside
+        saveProgram();
+        renderWorkspace();
+        setTimeout(function () {
+          var dom = document.querySelector('[data-block-id="' + blk.id + '"]');
+          if (dom) dom.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 40);
+      }
+
+      /* ==========================================================
+         TOUCH SLOT KEYPAD
+         ========================================================== */
+      var keypadPanel = document.getElementById("keypadPanel");
+      var kpInput = document.getElementById("kpInput");
+      var kpQuickRow = document.getElementById("kpQuickRow");
+
+      function openKeypad(blockId, argKey, expectBool) {
+        var host = findBlockById(blockId);
+        if (!host) return;
+        state.activeSlot = { blockId: blockId, argKey: argKey, expectBool: !!expectBool };
+        var cur = host.args[argKey];
+        var isObj = cur && typeof cur === "object" && cur.type;
+
+        kpInput.setAttribute("inputmode", "none");
+        if (expectBool) {
+          kpInput.value = "";
+          kpInput.placeholder = "Виберіть умову нижче";
+        } else {
+          kpInput.value = isObj ? "" : String(cur == null ? "" : cur);
+          kpInput.placeholder = isObj ? "Замініть значенням або вийміть блок" : "Число або текст";
+        }
+
+        // Build quick chips
+        var chips = "";
+        if (isObj) {
+          chips += '<button type="button" class="kp-chip rem" data-kp-remove="1">× Вийняти блок</button>';
+        }
+        if (expectBool) {
+          chips += '<button type="button" class="kp-chip mot" data-kp-expr="touching_edge">торкається межа?</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="lt">&lt;</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="eq">=</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="gt">&gt;</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="and">і</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="or">або</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="not">не</button>';
+        } else {
+          chips += '<button type="button" class="kp-chip sens" data-kp-expr="answer">відповідь</button>';
+          state.variables.forEach(function (v) {
+            chips += '<button type="button" class="kp-chip var" data-kp-var="' + escHtml(v) + '">' + escHtml(v) + '</button>';
+          });
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="add">+</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="sub">−</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="mul">×</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="div">÷</button>';
+          chips += '<button type="button" class="kp-chip op" data-kp-expr="random">випадк.</button>';
+        }
+        kpQuickRow.innerHTML = chips;
+        document.getElementById("kpGrid").style.display = expectBool ? "none" : "grid";
+        keypadPanel.classList.add("visible");
+        renderWorkspace();
+      }
+
+      function closeKeypad() {
+        state.activeSlot = null;
+        keypadPanel.classList.remove("visible");
+        kpInput.blur();
+        renderWorkspace();
+      }
+
+      function applyKpTextToSlot() {
+        if (!state.activeSlot || state.activeSlot.expectBool) return;
+        var host = findBlockById(state.activeSlot.blockId);
+        if (!host) return;
+        host.args[state.activeSlot.argKey] = kpInput.value;
+        saveProgram();
+        renderWorkspace();
+      }
+
+      kpInput.addEventListener("input", applyKpTextToSlot);
+      kpInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          closeKeypad();
+        }
+      });
+
+      document.getElementById("kpDoneBtn").addEventListener("click", closeKeypad);
+      document.getElementById("kpSysBtn").addEventListener("click", function (e) {
+        e.preventDefault();
+        kpInput.setAttribute("inputmode", "text");
+        kpInput.focus();
+      });
+
+      kpQuickRow.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn || !state.activeSlot) return;
+        var host = findBlockById(state.activeSlot.blockId);
+        if (!host) return;
+
+        if (btn.dataset.kpRemove) {
+          host.args[state.activeSlot.argKey] = state.activeSlot.expectBool ? null : "0";
+          saveProgram();
+          openKeypad(state.activeSlot.blockId, state.activeSlot.argKey, state.activeSlot.expectBool);
+          return;
+        }
+        if (btn.dataset.kpVar) {
+          host.args[state.activeSlot.argKey] = makeBlock("var_get", { name: btn.dataset.kpVar });
+          saveProgram();
+          closeKeypad();
+          return;
+        }
+        if (btn.dataset.kpExpr) {
+          host.args[state.activeSlot.argKey] = createNewBlockInstance(btn.dataset.kpExpr);
+          saveProgram();
+          closeKeypad();
+          return;
+        }
+      });
+
+      document.getElementById("kpGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn || !state.activeSlot || state.activeSlot.expectBool) return;
+        var k = btn.dataset.k;
+        if (k === "bksp") {
+          kpInput.value = kpInput.value.slice(0, -1);
+        } else if (k === "clr") {
+          kpInput.value = "";
+        } else {
+          kpInput.value += k;
+        }
+        applyKpTextToSlot();
+      });
+
+      /* ==========================================================
+         EXPRESSION EVALUATOR (Scratch 3 semantics)
+         ========================================================== */
+      function toNum(v) {
+        if (typeof v === "boolean") return v ? 1 : 0;
+        var s = String(v == null ? "" : v).trim().replace(",", ".");
+        if (s === "") return 0;
+        var n = Number(s);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function isTouchingEdge() {
+        var margin = 16;
+        return state.sprite.x <= -STAGE_W / 2 + margin ||
+               state.sprite.x >= STAGE_W / 2 - margin ||
+               state.sprite.y <= -STAGE_H / 2 + margin ||
+               state.sprite.y >= STAGE_H / 2 - margin;
+      }
+
+      function evalExpr(node) {
+        if (node === null || node === undefined) return "";
+        if (typeof node !== "object") return node;
+        var a = node.args || {};
+        switch (node.type) {
+          case "var_get":
+            return state.varValues[a.name] !== undefined ? state.varValues[a.name] : 0;
+          case "answer":
+            return state.answer;
+          case "touching_edge":
+            return isTouchingEdge();
+          case "add": return toNum(evalExpr(a.a)) + toNum(evalExpr(a.b));
+          case "sub": return toNum(evalExpr(a.a)) - toNum(evalExpr(a.b));
+          case "mul": return toNum(evalExpr(a.a)) * toNum(evalExpr(a.b));
+          case "div": {
+            var d = toNum(evalExpr(a.b));
+            return d === 0 ? 0 : toNum(evalExpr(a.a)) / d;
+          }
+          case "mod": {
+            var m = toNum(evalExpr(a.b));
+            if (m === 0) return 0;
+            var n = toNum(evalExpr(a.a));
+            return ((n % m) + m) % m;
+          }
+          case "random": {
+            var r1 = toNum(evalExpr(a.a));
+            var r2 = toNum(evalExpr(a.b));
+            var lo = Math.min(r1, r2);
+            var hi = Math.max(r1, r2);
+            if (Number.isInteger(r1) && Number.isInteger(r2)) {
+              return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+            }
+            return lo + Math.random() * (hi - lo);
+          }
+          case "lt": return compareVals(evalExpr(a.a), evalExpr(a.b)) < 0;
+          case "gt": return compareVals(evalExpr(a.a), evalExpr(a.b)) > 0;
+          case "eq": return compareVals(evalExpr(a.a), evalExpr(a.b)) === 0;
+          case "and": return Boolean(evalBool(a.a)) && Boolean(evalBool(a.b));
+          case "or": return Boolean(evalBool(a.a)) || Boolean(evalBool(a.b));
+          case "not": return !Boolean(evalBool(a.a));
+          case "join": return String(evalExpr(a.a)) + String(evalExpr(a.b));
+          case "letter_of": {
+            var idx = Math.floor(toNum(evalExpr(a.idx)));
+            var s = String(evalExpr(a.str));
+            return (idx >= 1 && idx <= s.length) ? s.charAt(idx - 1) : "";
+          }
+          case "length_of": return String(evalExpr(a.str)).length;
+          case "round": return Math.round(toNum(evalExpr(a.a)));
+          case "sqrt": {
+            var x = toNum(evalExpr(a.a));
+            return x < 0 ? 0 : Math.sqrt(x);
+          }
+          default: return 0;
+        }
+      }
+
+      function compareVals(v1, v2) {
+        var s1 = String(v1 == null ? "" : v1).trim();
+        var s2 = String(v2 == null ? "" : v2).trim();
+        var n1 = Number(s1.replace(",", "."));
+        var n2 = Number(s2.replace(",", "."));
+        if (s1 !== "" && s2 !== "" && !isNaN(n1) && !isNaN(n2)) {
+          return n1 < n2 ? -1 : (n1 > n2 ? 1 : 0);
+        }
+        var l1 = s1.toLowerCase();
+        var l2 = s2.toLowerCase();
+        return l1 < l2 ? -1 : (l1 > l2 ? 1 : 0);
+      }
+
+      function evalBool(node) {
+        if (!node) return false;
+        var res = evalExpr(node);
+        if (typeof res === "boolean") return res;
+        return Boolean(res && res !== "0" && res !== "false");
+      }
+
+      /* ==========================================================
+         ASYNC STEP / RUN INTERPRETER
+         ========================================================== */
+      var stepResolver = null;
+      var askResolver = null;
+
+      function updateStepUI() {
+        var c1 = document.getElementById("stepCounter");
+        var c2 = document.getElementById("miniStepCounter");
+        c1.textContent = String(state.execSteps);
+        c2.textContent = String(state.execSteps);
+        c1.classList.toggle("active", state.isRunning);
+        c2.classList.toggle("active", state.isRunning);
+        document.getElementById("stopBtn").classList.toggle("running", state.isRunning);
+        document.getElementById("miniStopBtn").classList.toggle("running", state.isRunning);
+      }
+
+      function clearStage(keepRunning) {
+        if (!keepRunning) stopExecution();
+        state.sprite = { x: 0, y: 0, dir: 90 };
+        state.pen.down = false;
+        state.pen.size = 2;
+        state.strokes = [];
+        state.speech = "";
+        state.execSteps = 0;
+        renderStage();
+        renderVarsWatch();
+        updateStepUI();
+      }
+
+      function stopExecution() {
+        state.stopRequested = true;
+        state.isRunning = false;
+        state.isPausedStep = false;
+        state.runningBlockId = null;
+        document.getElementById("askOverlay").classList.remove("visible");
+        if (stepResolver) {
+          var r = stepResolver;
+          stepResolver = null;
+          r();
+        }
+        if (askResolver) {
+          var ar = askResolver;
+          askResolver = null;
+          ar();
+        }
+        updateStepUI();
+        renderWorkspace();
+      }
+
+      function waitStepGate(stepMode) {
+        if (state.stopRequested) return Promise.resolve();
+        if (stepMode) {
+          return new Promise(function (resolve) {
+            stepResolver = resolve;
+          });
+        }
+        return new Promise(function (resolve) {
+          setTimeout(resolve, 65);
+        });
+      }
+
+      function askUser(promptText) {
+        return new Promise(function (resolve) {
+          state.speech = promptText;
+          renderStage();
+          var overlay = document.getElementById("askOverlay");
+          var label = document.getElementById("askPromptLabel");
+          var input = document.getElementById("askInput");
+          label.textContent = promptText || "Введіть відповідь:";
+          input.value = "";
+          overlay.classList.add("visible");
+          setTimeout(function () { input.focus(); }, 60);
+          askResolver = resolve;
+        });
+      }
+
+      document.getElementById("askForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = document.getElementById("askInput");
+        state.answer = input.value;
+        state.speech = "";
+        document.getElementById("askOverlay").classList.remove("visible");
+        renderVarsWatch("__answer__");
+        renderStage();
+        if (askResolver) {
+          var r = askResolver;
+          askResolver = null;
+          r();
+        }
+      });
+
+      var execToken = 0;
+
+      async function execList(list, myToken) {
+        for (var i = 0; i < list.length; i++) {
+          if (state.stopRequested || myToken !== execToken) return;
+          var b = list[i];
+          state.runningBlockId = b.id;
+          state.execSteps += 1;
+          updateStepUI();
+          renderWorkspace();
+
+          // Auto-scroll highlighted block in workspace
+          var dom = document.querySelector('[data-block-id="' + b.id + '"]');
+          if (dom && state.isPausedStep) {
+            dom.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+
+          await waitStepGate(state.isPausedStep);
+          if (state.stopRequested || myToken !== execToken) return;
+
+          var a = b.args || {};
+          switch (b.type) {
+            case "move": {
+              var dist = toNum(evalExpr(a.steps));
+              var rad = (90 - state.sprite.dir) * Math.PI / 180;
+              var nx = state.sprite.x + dist * Math.cos(rad);
+              var ny = state.sprite.y + dist * Math.sin(rad);
+              if (state.pen.down) {
+                state.strokes.push({
+                  x1: state.sprite.x, y1: state.sprite.y,
+                  x2: nx, y2: ny,
+                  color: state.pen.color,
+                  size: state.pen.size
+                });
+              }
+              state.sprite.x = Math.max(-STAGE_W / 2 - 40, Math.min(STAGE_W / 2 + 40, nx));
+              state.sprite.y = Math.max(-STAGE_H / 2 - 40, Math.min(STAGE_H / 2 + 40, ny));
+              renderStage();
+              break;
+            }
+            case "turn_cw":
+              state.sprite.dir += toNum(evalExpr(a.deg));
+              renderStage();
+              break;
+            case "turn_ccw":
+              state.sprite.dir -= toNum(evalExpr(a.deg));
+              renderStage();
+              break;
+            case "point_dir":
+              state.sprite.dir = toNum(evalExpr(a.deg));
+              renderStage();
+              break;
+            case "pen_clear":
+              state.strokes = [];
+              renderStage();
+              break;
+            case "pen_down":
+              state.pen.down = true;
+              break;
+            case "pen_up":
+              state.pen.down = false;
+              break;
+            case "pen_color":
+              state.pen.color = a.color || "#4c97ff";
+              break;
+            case "pen_size_change":
+              state.pen.size = Math.max(1, Math.min(20, state.pen.size + toNum(evalExpr(a.delta))));
+              break;
+            case "var_set":
+              if (a.name) {
+                state.varValues[a.name] = evalExpr(a.val);
+                renderVarsWatch(a.name);
+              }
+              break;
+            case "var_change":
+              if (a.name) {
+                state.varValues[a.name] = toNum(state.varValues[a.name]) + toNum(evalExpr(a.val));
+                renderVarsWatch(a.name);
+              }
+              break;
+            case "var_show":
+              if (a.name) {
+                state.visibleVars[a.name] = true;
+                saveProgram();
+                renderVarsWatch(a.name);
+              }
+              break;
+            case "ask": {
+              var q = String(evalExpr(a.text));
+              await askUser(q);
+              break;
+            }
+            case "stop_all":
+              stopExecution();
+              return;
+            case "repeat": {
+              var times = Math.max(0, Math.min(500, Math.floor(toNum(evalExpr(a.times)))));
+              for (var t = 0; t < times; t++) {
+                if (state.stopRequested || myToken !== execToken) return;
+                await execList(b.body || [], myToken);
+              }
+              break;
+            }
+            case "forever": {
+              while (!state.stopRequested && myToken === execToken) {
+                await execList(b.body || [], myToken);
+                if (!b.body || b.body.length === 0) {
+                  await new Promise(function (r) { setTimeout(r, 120); });
+                }
+                if (state.execSteps > 10000) {
+                  showToast("Ліміт 10 000 кроків — зупинено");
+                  stopExecution();
+                  return;
+                }
+              }
+              break;
+            }
+            case "repeat_until": {
+              var guard = 0;
+              while (!state.stopRequested && myToken === execToken && !evalBool(a.cond)) {
+                await execList(b.body || [], myToken);
+                guard += 1;
+                if (guard > 1000) {
+                  showToast("Ліміт повторень — зупинено");
+                  stopExecution();
+                  return;
+                }
+              }
+              break;
+            }
+            case "if_then":
+              if (evalBool(a.cond)) {
+                await execList(b.body || [], myToken);
+              }
+              break;
+            case "if_else":
+              if (evalBool(a.cond)) {
+                await execList(b.body || [], myToken);
+              } else {
+                await execList(b.elseBody || [], myToken);
+              }
+              break;
+          }
+        }
+      }
+
+      async function startRun(stepMode) {
+        if (state.isRunning && stepMode && stepResolver) {
+          var r = stepResolver;
+          stepResolver = null;
+          r();
+          return;
+        }
+        if (state.isRunning && !stepMode && state.isPausedStep && stepResolver) {
+          state.isPausedStep = false;
+          var rs = stepResolver;
+          stepResolver = null;
+          rs();
+          return;
+        }
+
+        closeKeypad();
+        execToken += 1;
+        var myToken = execToken;
+        state.stopRequested = false;
+        state.isRunning = true;
+        state.isPausedStep = !!stepMode;
+        state.execSteps = 0;
+        state.speech = "";
+        state.sprite = { x: 0, y: 0, dir: 90 };
+        state.pen.down = false;
+        state.pen.size = 2;
+        state.strokes = [];
+        renderStage();
+        renderVarsWatch();
+        updateStepUI();
+
+        await execList(state.script, myToken);
+
+        if (myToken === execToken) {
+          state.isRunning = false;
+          state.isPausedStep = false;
+          state.runningBlockId = null;
+          updateStepUI();
+          renderWorkspace();
+        }
+      }
+
+      /* ==========================================================
+         VARIABLE MODAL
+         ========================================================== */
+      var varModal = document.getElementById("varModal");
+      var varNameInput = document.getElementById("varNameInput");
+
+      function openVarModal() {
+        varNameInput.value = "";
+        varModal.classList.add("visible");
+        setTimeout(function () { varNameInput.focus(); }, 60);
+      }
+
+      function closeVarModal() {
+        varModal.classList.remove("visible");
+      }
+
+      function confirmCreateVar() {
+        var name = varNameInput.value.trim();
+        if (!name) {
+          showToast("Введіть ім'я змінної");
+          return;
+        }
+        if (state.variables.indexOf(name) !== -1) {
+          showToast("Така змінна вже існує");
+          return;
+        }
+        state.variables.push(name);
+        state.varValues[name] = 0;
+        state.visibleVars[name] = true;
+        closeVarModal();
+        saveProgram();
+        renderPalette();
+        renderVarsWatch(name);
+        renderWorkspace();
+        showToast("Створено змінну «" + name + "»");
+      }
+
+      document.getElementById("varCancelBtn").addEventListener("click", closeVarModal);
+      document.getElementById("varOkBtn").addEventListener("click", confirmCreateVar);
+      varNameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirmCreateVar();
+        }
+      });
+
+      /* ==========================================================
+         FLOWCHART EDITOR STATE & ENGINE
+         ========================================================== */
+      var flow = {
+        nodes: [],
+        edges: [],
+        selectedId: null,
+        connectMode: false,
+        connectFromId: null,
+        connectLabel: ""
+      };
+
+      function getDefaultFlowchart() {
+        return {
+          nodes: [
+            { id: "fn_1", type: "terminator", x: 110, y: 30, text: "Початок" },
+            { id: "fn_2", type: "io", x: 100, y: 120, text: "ввести x" },
+            { id: "fn_3", type: "decision", x: 96, y: 225, text: "x ≥ 0" },
+            { id: "fn_4", type: "process", x: 20, y: 375, text: "y ← x × 2" },
+            { id: "fn_5", type: "process", x: 220, y: 375, text: "y ← -x" },
+            { id: "fn_6", type: "io", x: 110, y: 495, text: "вивести y" },
+            { id: "fn_7", type: "terminator", x: 120, y: 595, text: "Кінець" }
+          ],
+          edges: [
+            { id: "fe_1", from: "fn_1", to: "fn_2", label: "" },
+            { id: "fe_2", from: "fn_2", to: "fn_3", label: "" },
+            { id: "fe_3", from: "fn_3", to: "fn_4", label: "так" },
+            { id: "fe_4", from: "fn_3", to: "fn_5", label: "ні" },
+            { id: "fe_5", from: "fn_4", to: "fn_6", label: "" },
+            { id: "fe_6", from: "fn_5", to: "fn_6", label: "" },
+            { id: "fe_7", from: "fn_6", to: "fn_7", label: "" }
+          ]
+        };
+      }
+
+      function loadFlowchart() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_FLOW);
+          if (raw) {
+            var data = JSON.parse(raw);
+            if (Array.isArray(data.nodes) && Array.isArray(data.edges)) {
+              flow.nodes = data.nodes;
+              flow.edges = data.edges;
+              return;
+            }
+          }
+        } catch (e) {}
+        var def = getDefaultFlowchart();
+        flow.nodes = def.nodes;
+        flow.edges = def.edges;
+      }
+
+      function saveFlowchart() {
+        try {
+          localStorage.setItem(STORAGE_KEY_FLOW, JSON.stringify({
+            nodes: flow.nodes,
+            edges: flow.edges
+          }));
+        } catch (e) {}
+      }
+
+      function getNodeSize(type) {
+        if (type === "terminator") return { w: 158, h: 52 };
+        if (type === "decision") return { w: 186, h: 98 };
+        if (type === "io") return { w: 178, h: 62 };
+        return { w: 168, h: 62 };
+      }
+
+      function buildShapeSvg(type, w, h) {
+        if (type === "terminator") {
+          return '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="' + ((h - 4) / 2) + '" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>';
+        }
+        if (type === "io") {
+          return '<polygon points="20,2 ' + (w - 2) + ',2 ' + (w - 20) + ',' + (h - 2) + ' 2,' + (h - 2) + '" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>';
+        }
+        if (type === "decision") {
+          return '<polygon points="' + (w / 2) + ',3 ' + (w - 3) + ',' + (h / 2) + ' ' + (w / 2) + ',' + (h - 3) + ' 3,' + (h / 2) + '" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>';
+        }
+        return '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>';
+      }
+
+      function edgeEndpoints(n1, n2, label) {
+        var s1 = getNodeSize(n1.type);
+        var s2 = getNodeSize(n2.type);
+        var c1x = n1.x + s1.w / 2, c1y = n1.y + s1.h / 2;
+        var c2x = n2.x + s2.w / 2, c2y = n2.y + s2.h / 2;
+
+        var startX = c1x, startY = n1.y + s1.h;
+        var endX = c2x, endY = n2.y;
+
+        if (n1.type === "decision" && (label === "так" || label === "ні")) {
+          if (c2x < c1x - 30) {
+            startX = n1.x + 2;
+            startY = c1y;
+          } else if (c2x > c1x + 30) {
+            startX = n1.x + s1.w - 2;
+            startY = c1y;
+          }
+        } else if (Math.abs(c2y - c1y) < 35) {
+          startY = c1y;
+          endY = c2y;
+          if (c2x > c1x) {
+            startX = n1.x + s1.w;
+            endX = n2.x;
+          } else {
+            startX = n1.x;
+            endX = n2.x + s2.w;
+          }
+        } else if (c2y < c1y) {
+          startY = n1.y;
+          endY = n2.y + s2.h;
+        }
+
+        return { x1: startX, y1: startY, x2: endX, y2: endY };
+      }
+
+      function buildFlowEdgesSvg() {
+        var out = '<defs><marker id="fcArrow" markerWidth="10" markerHeight="10" refX="8.5" refY="3.5" orient="auto">' +
+                  '<polygon points="0 0, 9 3.5, 0 7" fill="#334155"/></marker></defs>';
+        flow.edges.forEach(function (e) {
+          var n1 = flow.nodes.find(function (n) { return n.id === e.from; });
+          var n2 = flow.nodes.find(function (n) { return n.id === e.to; });
+          if (!n1 || !n2) return;
+          var p = edgeEndpoints(n1, n2, e.label);
+          var midY = (p.y1 + p.y2) / 2;
+          var pathD;
+          if (Math.abs(p.x1 - p.x2) < 6) {
+            pathD = "M " + p.x1 + " " + p.y1 + " L " + p.x2 + " " + p.y2;
+          } else if (n1.type === "decision" && (e.label === "так" || e.label === "ні") && Math.abs(p.y1 - (n1.y + getNodeSize(n1.type).h / 2)) < 4) {
+            pathD = "M " + p.x1 + " " + p.y1 + " L " + p.x2 + " " + p.y1 + " L " + p.x2 + " " + p.y2;
+          } else {
+            pathD = "M " + p.x1 + " " + p.y1 + " L " + p.x1 + " " + midY + " L " + p.x2 + " " + midY + " L " + p.x2 + " " + p.y2;
+          }
+          out += '<path d="' + pathD + '" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#fcArrow)"/>';
+
+          if (e.label) {
+            var lx = (n1.type === "decision") ? ((p.x1 + p.x2) / 2) : ((p.x1 + p.x2) / 2);
+            var ly = (n1.type === "decision") ? (p.y1 - 8) : (midY - 6);
+            var lc = e.label === "так" ? "#15803d" : (e.label === "ні" ? "#b91c1c" : "#334155");
+            out += '<rect x="' + (lx - 18) + '" y="' + (ly - 12) + '" width="36" height="16" rx="5" fill="#ffffff" stroke="' + lc + '" stroke-width="1"/>';
+            out += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui, sans-serif" fill="' + lc + '">' + escHtml(e.label) + '</text>';
+          }
+        });
+        return out;
+      }
+
+      function renderFlowEdgesOnly() {
+        document.getElementById("fcSvgLayer").innerHTML = buildFlowEdgesSvg();
+      }
+
+      function renderFlowchart() {
+        renderFlowEdgesOnly();
+        var layer = document.getElementById("fcNodesLayer");
+        var html = "";
+        flow.nodes.forEach(function (n) {
+          var s = getNodeSize(n.type);
+          var isSel = flow.selectedId === n.id;
+          html += '<div class="fc-node type-' + n.type + (isSel ? " selected" : "") + '" ' +
+                  'data-fc-id="' + n.id + '" style="left:' + n.x + 'px;top:' + n.y + 'px;">' +
+                  '<svg class="fc-node-shape" viewBox="0 0 ' + s.w + ' ' + s.h + '" xmlns="http://www.w3.org/2000/svg">' +
+                    buildShapeSvg(n.type, s.w, s.h) +
+                  '</svg>' +
+                  '<textarea class="fc-node-input" data-fc-text="' + n.id + '" rows="2" spellcheck="false" autocomplete="off">' +
+                    escHtml(n.text) +
+                  '</textarea>' +
+                '</div>';
+        });
+        layer.innerHTML = html;
+
+        // Node tools bar
+        var tools = document.getElementById("fcNodeTools");
+        var selNode = flow.nodes.find(function (n) { return n.id === flow.selectedId; });
+        if (selNode) {
+          tools.classList.add("visible");
+          var names = { terminator: "Початок/Кінець", process: "Процес", io: "Ввід/Вивід", decision: "Умова" };
+          document.getElementById("fcNodeLabel").textContent = names[selNode.type] || "Блок";
+        } else {
+          tools.classList.remove("visible");
+        }
+
+        // Connect hint
+        var hint = document.getElementById("fcConnectHint");
+        hint.classList.toggle("visible", flow.connectMode);
+        document.getElementById("fcConnectModeBtn").classList.toggle("active", flow.connectMode);
+      }
+
+      function addFlowNode(type) {
+        var wrap = document.getElementById("fcCanvasWrap");
+        var cx = Math.max(20, Math.round((wrap.scrollLeft + 90) / 10) * 10);
+        var cy = Math.max(20, Math.round((wrap.scrollTop + 60) / 10) * 10);
+        var defText = {
+          terminator: "Початок",
+          process: "x ← 0",
+          io: "ввести x",
+          decision: "x > 0"
+        };
+        var n = { id: uid("fn"), type: type, x: cx, y: cy, text: defText[type] || "" };
+        flow.nodes.push(n);
+        flow.selectedId = n.id;
+        saveFlowchart();
+        renderFlowchart();
+      }
+
+      // Drag & drop + direct editing in flowchart
+      var dragState = null;
+      var activeFcInput = null;
+      var fcNodesLayer = document.getElementById("fcNodesLayer");
+
+      fcNodesLayer.addEventListener("pointerdown", function (e) {
+        var nodeEl = e.target.closest(".fc-node");
+        if (!nodeEl) return;
+        var nid = nodeEl.dataset.fcId;
+
+        if (flow.connectMode) {
+          e.preventDefault();
+          if (!flow.connectFromId) {
+            flow.connectFromId = nid;
+            document.getElementById("fcConnectHintText").textContent = "Тепер оберіть наступний блок";
+            flow.selectedId = nid;
+            renderFlowchart();
+          } else if (flow.connectFromId !== nid) {
+            // Avoid duplicate edge
+            var exists = flow.edges.some(function (ed) {
+              return ed.from === flow.connectFromId && ed.to === nid;
+            });
+            if (!exists) {
+              flow.edges.push({ id: uid("fe"), from: flow.connectFromId, to: nid, label: flow.connectLabel || "" });
+              saveFlowchart();
+              showToast("З'єднано");
+            }
+            flow.connectMode = false;
+            flow.connectFromId = null;
+            flow.connectLabel = "";
+            flow.selectedId = nid;
+            renderFlowchart();
+          }
+          return;
+        }
+
+        // Allow selecting & dragging smoothly
+        var nodeObj = flow.nodes.find(function (n) { return n.id === nid; });
+        if (!nodeObj) return;
+        if (flow.selectedId !== nid) {
+          flow.selectedId = nid;
+          document.querySelectorAll(".fc-node.selected").forEach(function (el) { el.classList.remove("selected"); });
+          nodeEl.classList.add("selected");
+          var names = { terminator: "Початок/Кінець", process: "Процес", io: "Ввід/Вивід", decision: "Умова" };
+          document.getElementById("fcNodeLabel").textContent = names[nodeObj.type] || "Блок";
+          document.getElementById("fcNodeTools").classList.add("visible");
+        }
+
+        // Don't hijack drag immediately if clicking textarea to place cursor, start drag only on >6px move
+        dragState = {
+          id: nid,
+          el: nodeEl,
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: nodeObj.x,
+          origY: nodeObj.y,
+          moved: false
+        };
+      });
+
+      window.addEventListener("pointermove", function (e) {
+        if (!dragState) return;
+        var dx = e.clientX - dragState.startX;
+        var dy = e.clientY - dragState.startY;
+        if (!dragState.moved && Math.hypot(dx, dy) < 6) return;
+        dragState.moved = true;
+        var n = flow.nodes.find(function (x) { return x.id === dragState.id; });
+        if (!n) return;
+        n.x = Math.max(10, Math.min(760, Math.round((dragState.origX + dx) / 10) * 10));
+        n.y = Math.max(10, Math.min(980, Math.round((dragState.origY + dy) / 10) * 10));
+        dragState.el.style.left = n.x + "px";
+        dragState.el.style.top = n.y + "px";
+        renderFlowEdgesOnly();
+      });
+
+      window.addEventListener("pointerup", function () {
+        if (dragState && dragState.moved) {
+          saveFlowchart();
+        }
+        dragState = null;
+      });
+
+      fcNodesLayer.addEventListener("focusin", function (e) {
+        if (e.target.classList.contains("fc-node-input")) {
+          activeFcInput = e.target;
+          flow.selectedId = e.target.dataset.fcText;
+        }
+      });
+
+      fcNodesLayer.addEventListener("input", function (e) {
+        if (!e.target.classList.contains("fc-node-input")) return;
+        var n = flow.nodes.find(function (x) { return x.id === e.target.dataset.fcText; });
+        if (n) {
+          n.text = e.target.value;
+          saveFlowchart();
+        }
+      });
+
+      // Custom flowchart hotkey keyboard
+      document.getElementById("fcKeyboard").addEventListener("mousedown", function (e) {
+        e.preventDefault(); // Keep textarea caret & focus!
+      });
+      document.getElementById("fcKeyboard").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var target = activeFcInput;
+        if (!target && flow.selectedId) {
+          target = document.querySelector('[data-fc-text="' + flow.selectedId + '"]');
+        }
+        if (!target) {
+          showToast("Торкніться тексту всередині блоку");
+          return;
+        }
+        var action = btn.dataset.action;
+        var insertStr = btn.dataset.insert;
+
+        if (action === "syskb") {
+          target.focus();
+          return;
+        }
+        if (action === "tab") {
+          var idx = flow.nodes.findIndex(function (n) { return n.id === target.dataset.fcText; });
+          var next = flow.nodes[(idx + 1) % flow.nodes.length];
+          if (next) {
+            flow.selectedId = next.id;
+            renderFlowchart();
+            var nextEl = document.querySelector('[data-fc-text="' + next.id + '"]');
+            if (nextEl) {
+              activeFcInput = nextEl;
+              nextEl.focus();
+            }
+          }
+          return;
+        }
+
+        var start = target.selectionStart != null ? target.selectionStart : target.value.length;
+        var end = target.selectionEnd != null ? target.selectionEnd : target.value.length;
+        var val = target.value;
+
+        if (action === "bksp") {
+          if (start !== end) {
+            target.value = val.slice(0, start) + val.slice(end);
+            target.selectionStart = target.selectionEnd = start;
+          } else if (start > 0) {
+            target.value = val.slice(0, start - 1) + val.slice(start);
+            target.selectionStart = target.selectionEnd = start - 1;
+          }
+        } else if (action === "enter") {
+          target.value = val.slice(0, start) + "\n" + val.slice(end);
+          target.selectionStart = target.selectionEnd = start + 1;
+        } else if (insertStr !== undefined) {
+          target.value = val.slice(0, start) + insertStr + val.slice(end);
+          target.selectionStart = target.selectionEnd = start + insertStr.length;
+        }
+
+        var n = flow.nodes.find(function (x) { return x.id === target.dataset.fcText; });
+        if (n) {
+          n.text = target.value;
+          saveFlowchart();
+        }
+        target.focus();
+      });
+
+      function buildStandaloneFlowSvgString() {
+        var maxX = 420, maxY = 500;
+        flow.nodes.forEach(function (n) {
+          var s = getNodeSize(n.type);
+          maxX = Math.max(maxX, n.x + s.w + 40);
+          maxY = Math.max(maxY, n.y + s.h + 40);
+        });
+        var body = '<rect width="100%" height="100%" fill="#ffffff"/>' + buildFlowEdgesSvg();
+        flow.nodes.forEach(function (n) {
+          var s = getNodeSize(n.type);
+          body += '<g transform="translate(' + n.x + ',' + n.y + ')">' + buildShapeSvg(n.type, s.w, s.h);
+          var lines = String(n.text || "").split("\n");
+          var lineH = 15;
+          var startY = (s.h / 2) - ((lines.length - 1) * lineH) / 2 + 4;
+          lines.forEach(function (ln, idx) {
+            body += '<text x="' + (s.w / 2) + '" y="' + (startY + idx * lineH) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="monospace, sans-serif" fill="#0f172a">' + escHtml(ln) + '</text>';
+          });
+          body += '</g>';
+        });
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + maxX + '" height="' + maxY + '" viewBox="0 0 ' + maxX + ' ' + maxY + '">' + body + '</svg>';
+      }
+
+      function buildFlowTextSummary() {
+        var lines = ["Блок-схема:"];
+        flow.nodes.forEach(function (n, i) {
+          var kind = { terminator: "Термінатор", process: "Процес", io: "Ввід/Вивід", decision: "Умова" }[n.type];
+          lines.push((i + 1) + ". [" + kind + "] " + n.text.replace(/\n/g, " "));
+        });
+        if (flow.edges.length) {
+          lines.push("Зв'язки:");
+          flow.edges.forEach(function (e) {
+            var a = flow.nodes.find(function (n) { return n.id === e.from; });
+            var b = flow.nodes.find(function (n) { return n.id === e.to; });
+            if (a && b) {
+              lines.push("  " + a.text.replace(/\n/g, " ") + " ->" + (e.label ? " (" + e.label + ")" : "") + " " + b.text.replace(/\n/g, " "));
+            }
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function triggerDownload(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      /* ==========================================================
+         EVENT WIRING
+         ========================================================== */
+      function switchAppMode(mode) {
+        state.appMode = mode;
+        closeKeypad();
+        document.getElementById("modeBlocksBtn").classList.toggle("active", mode === "blocks");
+        document.getElementById("modeFlowBtn").classList.toggle("active", mode === "flow");
+        document.getElementById("blocksView").classList.toggle("active", mode === "blocks");
+        document.getElementById("flowView").classList.toggle("active", mode === "flow");
+        if (mode === "blocks") {
+          setTimeout(resizeCanvas, 30);
+        } else {
+          renderFlowchart();
+        }
+      }
+
+      document.getElementById("modeBlocksBtn").addEventListener("click", function () { switchAppMode("blocks"); });
+      document.getElementById("modeFlowBtn").addEventListener("click", function () { switchAppMode("flow"); });
+      document.getElementById("fcBackBtn").addEventListener("click", function () { switchAppMode("blocks"); });
+
+      // Layout switcher (Split / Stage / Blocks)
+      document.querySelectorAll(".seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".seg-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var l = btn.dataset.layout;
+          state.layoutMode = l;
+          var body = document.getElementById("studioBody");
+          body.className = "studio-body mode-" + l;
+          setTimeout(resizeCanvas, 30);
+        });
+      });
+
+      document.getElementById("gridToggleBtn").addEventListener("click", function (e) {
+        state.showGrid = !state.showGrid;
+        e.currentTarget.classList.toggle("active", state.showGrid);
+        renderStage();
+      });
+      document.getElementById("gridToggleBtn").classList.add("active");
+
+      // Examples modal
+      document.getElementById("examplesBtn").addEventListener("click", function () {
+        document.getElementById("examplesModal").classList.add("visible");
+      });
+      document.getElementById("examplesCloseBtn").addEventListener("click", function () {
+        document.getElementById("examplesModal").classList.remove("visible");
+      });
+      document.querySelectorAll(".example-item").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          stopExecution();
+          var ex = getExampleProgram(btn.dataset.ex);
+          state.script = ex.script;
+          state.variables = ex.variables;
+          state.visibleVars = ex.visibleVars;
+          state.varValues = {};
+          state.variables.forEach(function (v) { state.varValues[v] = 0; });
+          state.selectedBlockId = null;
+          state.insertTarget = { listKey: "root", parentId: null, branch: "body" };
+          clearStage(false);
+          saveProgram();
+          renderWorkspace();
+          renderPalette();
+          renderVarsWatch();
+          document.getElementById("examplesModal").classList.remove("visible");
+          showToast("Завантажено приклад");
+        });
+      });
+
+      document.getElementById("resetScriptBtn").addEventListener("click", function () {
+        stopExecution();
+        state.script = [];
+        state.selectedBlockId = null;
+        state.insertTarget = { listKey: "root", parentId: null, branch: "body" };
+        clearStage(false);
+        saveProgram();
+        renderWorkspace();
+        showToast("Новий чистий алгоритм");
+      });
+
+      // Run / Step / Stop / Clear buttons
+      document.getElementById("runBtn").addEventListener("click", function () { startRun(false); });
+      document.getElementById("miniRunBtn").addEventListener("click", function () { startRun(false); });
+      document.getElementById("stepBtn").addEventListener("click", function () { startRun(true); });
+      document.getElementById("miniStepBtn").addEventListener("click", function () { startRun(true); });
+      document.getElementById("stopBtn").addEventListener("click", stopExecution);
+      document.getElementById("miniStopBtn").addEventListener("click", stopExecution);
+      document.getElementById("clearStageBtn").addEventListener("click", function () { clearStage(false); });
+
+      // Category tabs
+      document.getElementById("catTabs").addEventListener("click", function (e) {
+        var tab = e.target.closest(".cat-tab");
+        if (!tab) return;
+        state.activeCat = tab.dataset.cat;
+        renderCategoryTabs();
+        renderPalette();
+      });
+
+      // Palette actions
+      document.getElementById("paletteList").addEventListener("click", function (e) {
+        if (e.target.closest("#createVarBtn")) {
+          openVarModal();
+          return;
+        }
+        var delVar = e.target.closest("[data-del-var]");
+        if (delVar) {
+          var vname = delVar.dataset.delVar;
+          state.variables = state.variables.filter(function (v) { return v !== vname; });
+          delete state.varValues[vname];
+          delete state.visibleVars[vname];
+          saveProgram();
+          renderPalette();
+          renderVarsWatch();
+          renderWorkspace();
+          showToast("Видалено змінну «" + vname + "»");
+          return;
+        }
+        var pickVar = e.target.closest("[data-pal-var]");
+        if (pickVar) {
+          insertBlockFromPalette("var_get", pickVar.dataset.palVar);
+          return;
+        }
+        var addBtn = e.target.closest("[data-pal-add]");
+        if (addBtn) {
+          insertBlockFromPalette(addBtn.dataset.palAdd);
+        }
+      });
+
+      // Workspace delegation (slot click, insert target, block selection, hat run, color, variable dropdown)
+      var scriptRoot = document.getElementById("scriptRoot");
+      scriptRoot.addEventListener("click", function (e) {
+        if (e.target.closest("#hatRunBtn")) {
+          startRun(false);
+          return;
+        }
+        if (e.target.closest("select") || e.target.closest('input[type="color"]')) {
+          return;
+        }
+
+        var slotEl = e.target.closest("[data-slot-block]");
+        if (slotEl) {
+          e.stopPropagation();
+          openKeypad(slotEl.dataset.slotBlock, slotEl.dataset.slotKey, slotEl.dataset.slotBool === "1");
+          return;
+        }
+
+        var insEl = e.target.closest("[data-insert-list]");
+        if (insEl) {
+          e.stopPropagation();
+          state.insertTarget = {
+            listKey: insEl.dataset.insertList,
+            parentId: insEl.dataset.insertParent || null,
+            branch: insEl.dataset.insertBranch || "body"
+          };
+          renderWorkspace();
+          return;
+        }
+
+        var selEl = e.target.closest("[data-select-id]");
+        if (selEl) {
+          e.stopPropagation();
+          var bid = selEl.dataset.selectId;
+          state.selectedBlockId = (state.selectedBlockId === bid) ? null : bid;
+          // If clicking a C-block, set insertion target conveniently inside it if empty
+          var blk = findBlockById(bid);
+          if (blk && state.selectedBlockId && Array.isArray(blk.body)) {
+            state.insertTarget = { listKey: "branch", parentId: blk.id, branch: "body" };
+          }
+          renderWorkspace();
+        }
+      });
+
+      scriptRoot.addEventListener("change", function (e) {
+        if (e.target.dataset.varSelect) {
+          var b = findBlockById(e.target.dataset.varSelect);
+          if (b) {
+            b.args.name = e.target.value;
+            saveProgram();
+          }
+        }
+        if (e.target.dataset.colorBlock) {
+          var cb = findBlockById(e.target.dataset.colorBlock);
+          if (cb) {
+            cb.args.color = e.target.value;
+            saveProgram();
+          }
+        }
+      });
+
+      // Block action bar buttons
+      document.getElementById("baUp").addEventListener("click", function () {
+        var found = findParentListOfBlock(state.selectedBlockId);
+        if (!found || found.index <= 0) return;
+        var tmp = found.list[found.index - 1];
+        found.list[found.index - 1] = found.list[found.index];
+        found.list[found.index] = tmp;
+        saveProgram();
+        renderWorkspace();
+      });
+      document.getElementById("baDown").addEventListener("click", function () {
+        var found = findParentListOfBlock(state.selectedBlockId);
+        if (!found || found.index >= found.list.length - 1) return;
+        var tmp = found.list[found.index + 1];
+        found.list[found.index + 1] = found.list[found.index];
+        found.list[found.index] = tmp;
+        saveProgram();
+        renderWorkspace();
+      });
+      document.getElementById("baDup").addEventListener("click", function () {
+        var found = findParentListOfBlock(state.selectedBlockId);
+        if (!found) return;
+        var clone = reIdBlock(found.list[found.index]);
+        found.list.splice(found.index + 1, 0, clone);
+        state.selectedBlockId = clone.id;
+        saveProgram();
+        renderWorkspace();
+      });
+      document.getElementById("baDel").addEventListener("click", function () {
+        var found = findParentListOfBlock(state.selectedBlockId);
+        if (!found) return;
+        var removed = found.list.splice(found.index, 1)[0];
+        if (state.insertTarget.parentId === removed.id) {
+          state.insertTarget = { listKey: "root", parentId: null, branch: "body" };
+        }
+        state.selectedBlockId = null;
+        saveProgram();
+        renderWorkspace();
+      });
+      document.getElementById("baDone").addEventListener("click", function () {
+        state.selectedBlockId = null;
+        renderWorkspace();
+      });
+
+      // Flowchart toolbar actions
+      document.querySelectorAll("[data-fc-add]").forEach(function (btn) {
+        btn.addEventListener("click", function () { addFlowNode(btn.dataset.fcAdd); });
+      });
+
+      document.getElementById("fcConnectModeBtn").addEventListener("click", function () {
+        flow.connectMode = !flow.connectMode;
+        flow.connectFromId = null;
+        flow.connectLabel = "";
+        document.getElementById("fcConnectHintText").textContent = "Натисніть початковий блок, потім кінцевий";
+        renderFlowchart();
+      });
+      document.getElementById("fcCancelConnectBtn").addEventListener("click", function () {
+        flow.connectMode = false;
+        flow.connectFromId = null;
+        flow.connectLabel = "";
+        renderFlowchart();
+      });
+
+      function startConnFromSelected(label) {
+        if (!flow.selectedId) return;
+        flow.connectMode = true;
+        flow.connectFromId = flow.selectedId;
+        flow.connectLabel = label;
+        document.getElementById("fcConnectHintText").textContent =
+          "Оберіть цільовий блок" + (label ? " («" + label + "»)" : "");
+        renderFlowchart();
+      }
+      document.getElementById("fcConnNormalBtn").addEventListener("click", function () { startConnFromSelected(""); });
+      document.getElementById("fcConnYesBtn").addEventListener("click", function () { startConnFromSelected("так"); });
+      document.getElementById("fcConnNoBtn").addEventListener("click", function () { startConnFromSelected("ні"); });
+      document.getElementById("fcUnlinkBtn").addEventListener("click", function () {
+        if (!flow.selectedId) return;
+        flow.edges = flow.edges.filter(function (e) { return e.from !== flow.selectedId && e.to !== flow.selectedId; });
+        saveFlowchart();
+        renderFlowchart();
+        showToast("Зв'язки видалено");
+      });
+      document.getElementById("fcDeleteNodeBtn").addEventListener("click", function () {
+        if (!flow.selectedId) return;
+        flow.nodes = flow.nodes.filter(function (n) { return n.id !== flow.selectedId; });
+        flow.edges = flow.edges.filter(function (e) { return e.from !== flow.selectedId && e.to !== flow.selectedId; });
+        flow.selectedId = null;
+        activeFcInput = null;
+        saveFlowchart();
+        renderFlowchart();
+      });
+      document.getElementById("fcDeselectBtn").addEventListener("click", function () {
+        flow.selectedId = null;
+        activeFcInput = null;
+        renderFlowchart();
+      });
+
+      document.getElementById("fcCopyBtn").addEventListener("click", function () {
+        var text = buildFlowTextSummary();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("Опис блок-схеми скопійовано");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Опис блок-схеми скопійовано");
+        } catch (e) {
+          showToast("Не вдалося скопіювати");
+        }
+        ta.remove();
+      }
+
+      document.getElementById("fcExportSvgBtn").addEventListener("click", function () {
+        var svgStr = buildStandaloneFlowSvgString();
+        triggerDownload(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }), "blok-shema.svg");
+        showToast("Експортовано SVG");
+      });
+
+      document.getElementById("fcExportPngBtn").addEventListener("click", function () {
+        var svgStr = buildStandaloneFlowSvgString();
+        var blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement("canvas");
+          c.width = img.width * 2;
+          c.height = img.height * 2;
+          var ctx = c.getContext("2d");
+          ctx.scale(2, 2);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (pngBlob) {
+            if (pngBlob) {
+              triggerDownload(pngBlob, "blok-shema.png");
+              showToast("Експортовано PNG");
+            }
+          }, "image/png");
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          showToast("Помилка експорту PNG");
+        };
+        img.src = url;
+      });
+
+      document.getElementById("fcTemplateBtn").addEventListener("click", function () {
+        var def = getDefaultFlowchart();
+        flow.nodes = def.nodes;
+        flow.edges = def.edges;
+        flow.selectedId = null;
+        saveFlowchart();
+        renderFlowchart();
+        showToast("Завантажено шаблон блок-схеми");
+      });
+
+      document.getElementById("fcClearBtn").addEventListener("click", function () {
+        flow.nodes = [];
+        flow.edges = [];
+        flow.selectedId = null;
+        activeFcInput = null;
+        saveFlowchart();
+        renderFlowchart();
+        showToast("Полотно очищено");
+      });
+
+      // Handle viewport resize & virtual keyboard cleanly
+      window.addEventListener("resize", function () {
+        if (state.appMode === "blocks") resizeCanvas();
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", function () {
+          var app = document.getElementById("appRoot");
+          app.style.height = window.visualViewport.height + "px";
+          if (state.appMode === "blocks") resizeCanvas();
+        });
+      }
+
+      /* ==========================================================
+         INITIAL BOOT
+         ========================================================== */
+      loadProgram();
+      loadFlowchart();
+      renderCategoryTabs();
+      renderPalette();
+      renderWorkspace();
+      renderVarsWatch();
+      setTimeout(resizeCanvas, 20);
+    })();
+  </script>
+</body>
+</html>

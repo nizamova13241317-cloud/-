@@ -1,0 +1,6 @@
+{
+  "name": "СкретчКлас — Конструктор алгоритмів",
+  "description": "Мобільний конструктор алгоритмів для 6 класу у стилі Scratch 3 з котом, олівцем, змінними та редактором блок-схем.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
